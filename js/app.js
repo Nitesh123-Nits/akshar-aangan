@@ -5,6 +5,8 @@ import { NUMBERS, tableRows } from './numbers.js';
 import { LEVELS, RHYMES } from './rhymes.js';
 import { mathsViews } from './maths-ui.js';
 import { lessonViews } from './lessons-ui.js';
+import { progressView } from './progress-ui.js';
+import { rankFor } from './stats.js';
 
 let backTo = '#/home'; // where the 🏠/back button goes; views can override
 
@@ -23,7 +25,8 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const say = (item) => speak({ id: item.id, text: item.phrase, lang: item.lang, parts: item.parts });
 
 function renderStars() {
-  starsEl.textContent = `⭐ ${getStars()}`;
+  const n = getStars();
+  starsEl.textContent = `${rankFor(n).rank.icon} ⭐ ${n}`;
 }
 
 /* ---------- Home ---------- */
@@ -38,6 +41,7 @@ const TILES = [
   { href: '#/numbers', hue: 175, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
   { href: '#/tables', hue: 100, art: '✖️', title: 'पहाड़े · Tables', sub: '1 – 20' },
   { href: '#/maths/nursery', hue: 15, art: '🧮', title: 'गणित · Maths', sub: 'Practice & Exam' },
+  { href: '#/progress', hue: 50, art: '🏅', title: 'My Progress', sub: 'Scores & badges' },
   { href: '#/learn/nursery', hue: 330, art: '📖', title: 'पाठ · Lessons', sub: 'Learn with Chiku' },
   { href: '#/rhymes/nursery', hue: 300, art: '🎵', title: 'कविताएँ · Rhymes', sub: 'Class-wise' },
 ];
@@ -352,6 +356,7 @@ function game(kind) {
 const setBack = (t) => { backTo = t; };
 const M = mathsViews({ app, backBtn, $, setBack, renderStars });
 const LS = lessonViews({ app, backBtn, setBack, renderStars });
+const progress = progressView({ app, backBtn, $ });
 
 const routes = {
   '': home, home,
@@ -367,6 +372,7 @@ const routes = {
   practice: M.practice,
   exam: M.exam,
   learn: LS.learn,
+  progress,
   lesson: LS.lesson,
   game: (arg) => game(arg),
 };
@@ -376,8 +382,8 @@ function route() {
   stop();
   backTo = '#/home';
   if (dlg.open) dlg.close();
-  const [name, arg, arg2] = location.hash.replace(/^#\/?/, '').split('/');
-  (routes[name] || home)(arg, arg2);
+  const [name, arg, arg2, arg3] = location.hash.replace(/^#\/?/, '').split('/');
+  (routes[name] || home)(arg, arg2, arg3);
   window.scrollTo(0, 0);
 }
 

@@ -31,7 +31,7 @@ export function confetti() {
 
 /** On-screen number pad. `onSubmit(valueString)` runs on ✔ / Enter. Physical keyboard works too. */
 export function keypad(onSubmit) {
-  const MAX = 3;
+  const MAX = 6; // answers go up to 5 digits
   let value = '';
   const el = $(`<div class="pad">
     <div class="display" aria-live="polite"><span class="val"></span></div>
@@ -63,4 +63,13 @@ export function keypad(onSubmit) {
     clear: () => { value = ''; show(); },
     shake: () => { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400); },
   };
+}
+
+/** Small banner at the top of the screen, e.g. for a new badge. */
+export function toast(html) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = html;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 3200);
 }

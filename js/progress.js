@@ -10,8 +10,8 @@ export function getStars() {
   }
 }
 
-export function addStar() {
-  const next = getStars() + 1;
+export function addStar(n = 1) {
+  const next = getStars() + n;
   try {
     localStorage.setItem(KEY, String(next));
   } catch {
@@ -20,21 +20,22 @@ export function addStar() {
   return next;
 }
 
-/** Best exam score (out of 10) per level. Returns true if `score` is a new best. */
-export function getBest(level) {
+/** Best exam score (out of 10) per class and tier ('easy' | 'medium' | 'hard' | 'mix'). */
+export function getBest(level, diff) {
   try {
-    const v = localStorage.getItem(`aa.best.${level}`);
+    const v = localStorage.getItem(`aa.best.${level}.${diff}`);
     return v === null ? null : Number(v);
   } catch {
     return null;
   }
 }
 
-export function setBest(level, score) {
-  const prev = getBest(level);
+/** Saves `score` if it beats the previous best; returns true if it did. */
+export function setBest(level, diff, score) {
+  const prev = getBest(level, diff);
   if (prev !== null && prev >= score) return false;
   try {
-    localStorage.setItem(`aa.best.${level}`, String(score));
+    localStorage.setItem(`aa.best.${level}.${diff}`, String(score));
   } catch {
     /* ignore */
   }

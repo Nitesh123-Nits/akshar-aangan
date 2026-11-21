@@ -227,3 +227,53 @@ a.chip { display: inline-block; }
 .lesson .pad { margin-top: .6rem; }
 .lesson.result .trophy { font-size: 5rem; }
 .lesson.result .score { font-size: 2.6rem; }
+
+/* ---------- Difficulty, exams, vertical sums ---------- */
+a#stars { color: inherit; }
+.pill.tier { background: #fff3c9; }
+.seg.wide { display: flex; margin-bottom: .5rem; }
+.seg.wide a { flex: 1; text-align: center; padding: .45rem .1rem; font-weight: 700; background: #fff; font-size: .82rem; white-space: nowrap; }
+.seg.wide a.on { background: var(--brand); color: #fff; }
+.exams { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.exm { display: grid; gap: .15rem; padding: .7rem .8rem; border-radius: 18px; background: #fff; border: 3px solid #e3d9ff; box-shadow: 0 4px 0 #d3c6f7; }
+.exm:active { transform: translateY(3px); box-shadow: 0 1px 0 #d3c6f7; }
+.exm.easy { border-color: #8be0a8; } .exm.medium { border-color: #f2c94c; } .exm.hard { border-color: #ef8a8a; } .exm.mix { border-color: #b9a8f5; }
+.exm b { font-size: 1.1rem; }
+.exm small { opacity: .65; font-size: .78rem; line-height: 1.25; }
+.exm .best { font-weight: 800; font-size: .85rem; color: var(--brand); margin-top: .15rem; }
+.examcard.prog { margin-top: 1rem; background: #fff0f6; border-color: #f08ab5; box-shadow: 0 6px 0 #c9588a; }
+.sub small { font-weight: 600; opacity: .6; font-size: .8em; margin-left: .3rem; }
+
+.qcard .q .vcol { display: inline-grid; justify-items: end; font-variant-numeric: tabular-nums; line-height: 1.15; font-size: .85em; }
+.vcol b { margin-right: .5em; opacity: .6; }
+.vcol hr { width: 100%; border: 0; border-top: 4px solid var(--ink); margin: .15em 0; }
+.vcol .vans { opacity: .35; }
+
+/* ---------- Progress page ---------- */
+.progress { max-width: 520px; margin: 0 auto; }
+.rankcard { display: flex; gap: 1rem; align-items: center; padding: 1rem; border-radius: 26px; background: linear-gradient(135deg, #7c5cff, #b46cff); color: #fff; box-shadow: 0 8px 24px #7c5cff55; }
+.rankcard .ri { font-size: 4.2rem; line-height: 1; }
+.rankcard h2 { margin: 0; font-size: 1.5rem; }
+.rankcard h2 small { font-size: .55em; opacity: .85; font-weight: 600; }
+.rankcard p { margin: .2rem 0 .4rem; font-weight: 700; }
+.rankcard .pbar { background: #ffffff44; margin: .2rem 0; } .rankcard .pbar i { background: #ffd54a; }
+.rankcard small { opacity: .9; }
+.statrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: .5rem; margin: .8rem 0; }
+.statrow > div { background: #fff; border-radius: 16px; padding: .5rem .3rem; text-align: center; box-shadow: 0 2px 8px #7c5cff18; }
+.statrow b { display: block; font-size: 1.15rem; } .statrow small { opacity: .65; font-size: .72rem; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: .5rem; }
+.badge { display: grid; justify-items: center; text-align: center; gap: .1rem; padding: .6rem .3rem; border-radius: 16px; background: #eee9f7; opacity: .6; }
+.badge.got { background: #fff3c9; opacity: 1; outline: 3px solid #f2c94c; }
+.badge .bi { font-size: 2rem; } .badge b { font-size: .78rem; line-height: 1.2; } .badge small { font-size: .7rem; opacity: .7; }
+table.scores { width: 100%; border-collapse: separate; border-spacing: 4px; text-align: center; }
+table.scores th { font-weight: 700; padding: .35rem; text-align: left; }
+table.scores thead th { text-align: center; }
+table.scores td { background: #fff; border-radius: 10px; padding: .4rem; font-weight: 700; }
+table.scores td.none { opacity: .4; } table.scores td.top { background: #d9f9e2; }
+.legend { font-size: .8rem; opacity: .65; margin: .3rem 0; }
+.recent { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+.recent li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; background: #fff; border-radius: 14px; padding: .5rem .8rem; }
+.recent li.none { opacity: .6; }
+.recent .sc { margin-left: auto; font-weight: 800; } .recent small { flex-basis: 100%; opacity: .6; }
+
+.toast { position: fixed; top: 4.2rem; left: 50%; transform: translateX(-50%); z-index: 60; background: #2b2350; color: #fff; padding: .6rem 1.1rem; border-radius: 999px; font-weight: 800; box-shadow: 0 8px 24px #2b235066; animation: pop .35s ease-out; max-width: 92vw; text-align: center; }

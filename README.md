@@ -26,7 +26,9 @@ js/data.js          all letter/word content (edit here to add or fix words)
 js/numbers.js       number words 0–200 (EN/HI) and table generator
 js/rhymes.js        50 rhymes by class (edit here to add or fix rhymes)
 js/maths.js         question generators per class and operation (pure functions)
-js/maths-ui.js      maths level page, practice mode, 10-question exam, rewards
+js/maths-ui.js      maths level page, practice (with Auto levelling), tiered exams
+js/stats.js         persistent scoreboard: streaks, badges, ranks, exam history
+js/progress-ui.js   My Progress page
 js/lessons.js       24 lessons as data (edit here to add or fix lessons)
 js/lessons-ui.js    chapter list + step-by-step lesson player
 js/visuals.js       picture builders: clock, blocks, pies, shapes, groups, coins...
@@ -62,18 +64,31 @@ Pictures are emoji placeholders for now. Rows flagged `approx` in `js/data.js` (
 
 ## Maths
 
-| Class | Operations | Range |
-|-------|-----------|-------|
-| Nursery | + | up to 5, with pictures |
-| KG | + − | up to 10, with pictures |
-| Class 1 | + − × | up to 20; tables of 2, 5, 10 |
-| Class 2 | + − × ÷ | up to 100; tables 2–10; exact division |
-| Class 3 | + − × ÷ | 3-digit add/subtract; 2-digit × 1-digit; division |
+Three difficulty tiers (🟢 Easy, 🟡 Medium, 🔴 Hard) plus 🎯 **Auto**, which starts easy, levels up after 3 right answers in a row and steps back down after 2 misses.
 
-Answers are typed on an on-screen number pad (physical keyboard works too). Every answer is a whole number, so children never see remainders or negatives.
+| Class | Operations | Easy | Medium | Hard |
+|-------|-----------|------|--------|------|
+| Nursery | + (with pictures) | up to 5 | up to 7 | up to 10 |
+| KG | + − (with pictures) | up to 10 | up to 15 | up to 20 |
+| Class 1 | + − × | up to 20; tables 2, 5, 10 | up to 50; tables 2–5 | up to 99; tables 2–10 |
+| Class 2 | + − × ÷ | 2-digit; tables 2–10; easy ÷ | 3-digit; 2-digit × 1-digit; ÷ up to 270 | 4-digit; 3-digit × 1-digit; ÷ up to 1,000 |
+| Class 3 | + − × ÷ | 3-digit; 2-digit × 1-digit | 4-digit; 3-digit × 1-digit; bigger ÷ | 5-digit; 2-digit × 2-digit; 2-digit divisors |
 
-- **Practice:** instant feedback, a streak counter, ⭐ per correct answer, confetti and praise in English and Hindi. A wrong answer gets one retry, then the answer is shown.
-- **Exam:** 10 mixed questions, no feedback until the end, then a score, a badge (🏆 9–10, 🥇 7–8, 🥈 5–6, 🌱 below), a review of every question, stars equal to the score, and a saved best score per class.
+All answers are whole numbers (no remainders, no negatives). Big sums are shown in columns, like on paper. Answers are typed on an on-screen number pad (a physical keyboard works too).
+
+- **Practice:** instant feedback, one retry, then the answer is shown. Stars per right answer: 1 / 2 / 3 for Easy / Medium / Hard.
+- **Exam:** 10 questions, no feedback until the end. Choose Easy, Medium, Hard or **Mixed** (3 easy → 4 medium → 3 hard). Result shows score, badge, stars, time and a review of every question.
+
+## Scores and rewards (My Progress)
+
+Saved on the device (localStorage), so children see their progress each time they return:
+
+- **Rank** from star totals: 🐣 Little Chick → 🧭 Explorer (25⭐) → 🌟 Rising Star (100) → 🧙 Maths Wizard (250) → 🏆 Champion (500) → 👑 Legend (1000). The rank shows beside the star count in the header.
+- **Daily streak**, right-answer count, accuracy and best run.
+- **12 badges** (first right answer, 5/10 in a row, 50/200 right answers, perfect exam, hard hero, mixed master, 3/7-day streaks, 5 lessons, class complete).
+- **Best exam score** for every class and tier, and the last exams with date and time taken.
+
+Scores are per browser and device. Syncing across devices would need a backend or sign-in, which is not part of this static site.
 
 ## Lessons
 

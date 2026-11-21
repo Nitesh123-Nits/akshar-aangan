@@ -4,7 +4,8 @@ import { LESSONS, SUBJECTS } from './lessons.js';
 import { speak } from './audio.js';
 import { addStar, getLesson, setLesson } from './progress.js';
 import { enWord } from './numbers.js';
-import { $, confetti, keypad, pickOne, PRAISE } from './ui-kit.js';
+import { $, confetti, keypad, pickOne, PRAISE, toast } from './ui-kit.js';
+import { recordActivity } from './stats.js';
 
 const starsText = (n) => '⭐'.repeat(n) + '☆'.repeat(3 - n);
 const partsOf = (step) => [
@@ -162,6 +163,7 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
       const gained = setLesson(L.id, stars);
       for (let k = 0; k < gained; k++) addStar();
       renderStars(); confetti();
+      recordActivity().forEach((b, k) => setTimeout(() => toast(`🏅 New badge: ${b.icon} ${b.en}`), 800 + k * 1800));
       const idx = LESSONS.indexOf(L);
       const nextL = LESSONS[idx + 1]?.level === L.level ? LESSONS[idx + 1] : null;
       const msg = stars === 3 ? ['Wow, perfect!', 'वाह, कमाल!'] : stars === 2 ? ['Well done!', 'बहुत अच्छे!'] : ['Good try! Do it again to get more stars.', 'अच्छा प्रयास! और तारे पाने के लिए फिर से करो।'];
