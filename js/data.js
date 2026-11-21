@@ -69,6 +69,20 @@ const VYANJAN_ROWS = [
   ['ज्ञ', 'ज्ञान', 'gyaan', 'Knowledge', '📚', true],
 ];
 
+
+// How each Hindi letter is written in English. Capital letters (Ta, Tha, Da, Dha, Na, Sha) are the "hard" sounds
+// made with the tongue curled back; small letters (ta, tha, da, dha, na, sa) are the soft ones.
+export const ROMAN = {
+  'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo', 'ऋ': 'ri', 'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'अं': 'am', 'अः': 'ah',
+  'क': 'ka', 'ख': 'kha', 'ग': 'ga', 'घ': 'gha', 'ङ': 'nga', 'च': 'cha', 'छ': 'chha', 'ज': 'ja', 'झ': 'jha', 'ञ': 'nya',
+  'ट': 'Ta', 'ठ': 'Tha', 'ड': 'Da', 'ढ': 'Dha', 'ण': 'Na', 'त': 'ta', 'थ': 'tha', 'द': 'da', 'ध': 'dha', 'न': 'na',
+  'प': 'pa', 'फ': 'pha', 'ब': 'ba', 'भ': 'bha', 'म': 'ma', 'य': 'ya', 'र': 'ra', 'ल': 'la', 'व': 'va',
+  'श': 'sha', 'ष': 'Sha', 'स': 'sa', 'ह': 'ha', 'क्ष': 'ksha', 'त्र': 'tra', 'ज्ञ': 'gya',
+};
+/** 'ka' -> 'k' (the consonant on its own, without the built-in "a"). */
+export const stemOf = (rom) => (rom.length > 1 && rom.endsWith('a') && !/^[aeiou]/.test(rom) ? rom.slice(0, -1) : rom);
+export const MATRA_ROMAN = ['a', 'aa', 'i', 'ee', 'u', 'oo', 'e', 'ai', 'o', 'au', 'am', 'ah'];
+
 const pad = (n) => String(n + 1).padStart(2, '0');
 
 function build(rows, prefix, lang, label) {
@@ -81,6 +95,7 @@ function build(rows, prefix, lang, label) {
     art,
     approx: !!approx,
     lang,
+    sound: lang === 'hi-IN' ? ROMAN[letter] || '' : '',
     // Text used by browser speech until a recorded MP3 exists for this id.
     phrase: word
       ? lang === 'hi-IN'

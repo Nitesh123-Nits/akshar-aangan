@@ -1,4 +1,4 @@
-import { SETS, MATRAS, CONSONANTS } from './data.js';
+import { SETS, MATRAS, CONSONANTS, ROMAN, stemOf, MATRA_ROMAN } from './data.js';
 import { speak, speakAsync, stop } from './audio.js';
 import { addStar, getStars } from './progress.js';
 import { NUMBERS, tableRows } from './numbers.js';
@@ -8,7 +8,6 @@ import { lessonViews } from './lessons-ui.js';
 import { progressView } from './progress-ui.js';
 import { mediaViews } from './media-ui.js';
 import { rankFor } from './stats.js';
-import { gameViews } from './games.js';
 import { artViews } from './art.js';
 import { initTheme } from './theme.js';
 
@@ -39,7 +38,7 @@ const TILES = [
   { href: '#/swar', hue: 25, art: '🥭', title: 'स्वर', sub: 'अ आ इ ई' },
   { href: '#/vyanjan', hue: 150, art: '🕊️', title: 'व्यंजन', sub: 'क ख ग घ' },
   { href: '#/barakhadi', hue: 265, art: '🔤', title: 'बारहखड़ी', sub: 'का कि की कु' },
-  { href: '#/play', hue: 200, art: '🎮', title: 'खेल · Games', sub: 'Fun little games' },
+  { href: '#/sounds/vyanjan', hue: 280, art: '🔠', title: 'क = Ka · Sounds', sub: 'Hindi letters in English' },
   { href: '#/colour', hue: 25, art: '🎨', title: 'रंग भरो · Colour', sub: 'Tap to colour' },
   { href: '#/draw', hue: 320, art: '✏️', title: 'चित्र · Draw', sub: 'Draw anything' },
   { href: '#/numbers', hue: 175, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
@@ -91,6 +90,7 @@ function openCard(items, start) {
       <button class="x" aria-label="Close">✕</button>
       <div class="big">${it.letter}</div>
       <div class="pic${it.artSmall ? ' sm' : ''}">${it.art}</div>
+      ${it.sound ? `<div class="snd">${it.letter} = <b>${it.sound}</b>${stemOf(it.sound) !== it.sound ? ` <small>(${stemOf(it.sound)} + a)</small>` : ''}</div>` : ''}
       <div class="word">${it.word ?? ''}</div>
       <div class="meta">${[it.rom, it.en].filter(Boolean).join(' · ')}</div>
       <div class="ctrl">
@@ -300,7 +300,7 @@ function barakhadi() {
     grid.replaceChildren(
       ...MATRAS.map((m, i) => {
         const text = current + m.sign;
-        const b = $(`<button class="letter" style="--h:${i * 30}"><span class="l">${text}</span><span class="a">${m.name}</span></button>`);
+        const b = $(`<button class="letter rom" style="--h:${i * 30}"><span class="l">${text}</span><span class="r1">${stemOf(ROMAN[current] || '') + MATRA_ROMAN[i]}</span><span class="r2">${m.name}</span></button>`);
         b.addEventListener('click', () => speak({ text, lang: 'hi-IN' }));
         return b;
       }),
@@ -310,6 +310,7 @@ function barakhadi() {
 
   CONSONANTS.forEach((c) => {
     const b = $(`<button class="chip">${c}</button>`);
+    b.title = ROMAN[c] || '';
     b.addEventListener('click', () => { current = c; drawGrid(); speak({ text: c, lang: 'hi-IN' }); });
     chips.append(b);
   });
@@ -317,44 +318,29 @@ function barakhadi() {
   drawGrid();
 }
 
-/* ---------- Game: which letter? ---------- */
-function game(kind) {
-  const set = SETS[kind];
-  if (!set) return home();
+/* ---------- Hindi letters in English ("क = ka") ---------- */
+function sounds(kind = 'vyanjan') {
+  const set = SETS[kind === 'swar' ? 'swar' : 'vyanjan'];
   backBtn.hidden = false;
-  const pool = set.items.filter((x) => x.word);
-  const isEn = kind === 'english';
-
-  const section = $(`<section class="game"><h2 class="title">${set.title} <span>Find the letter</span></h2><div class="stage"></div></section>`);
-  const stage = section.querySelector('.stage');
+  const section = $(`<section>
+    <h2 class="title">हिंदी → English <span>How to write Hindi letters in English</span></h2>
+    <div class="chips"><a class="chip${set === SETS.vyanjan ? ' on' : ''}" href="#/sounds/vyanjan">व्यंजन · Consonants</a>
+      <a class="chip${set === SETS.swar ? ' on' : ''}" href="#/sounds/swar">स्वर · Vowels</a></div>
+    <p class="hint">${set === SETS.vyanjan
+      ? 'Tap a letter to hear it. <b>k</b> + <b>a</b> = <b>ka</b>. Capital letters (Ta, Da, Na) are the hard sounds, said with the tongue curled back.'
+      : 'Tap a letter to hear it. <b>aa</b> is a long sound, like the a in "father"; <b>ee</b> and <b>oo</b> are long too.'}</p>
+    <div class="grid sndgrid"></div>
+  </section>`);
+  const grid = section.querySelector('.sndgrid');
+  set.items.forEach((it, i) => {
+    const rom = it.sound; const stem = stemOf(rom);
+    const b = $(`<button class="letter rom" style="--h:${(i * 37) % 360}" aria-label="${it.letter} is ${rom}">
+      <span class="l">${it.letter}</span><span class="r1">${rom}</span>
+      <span class="r2">${stem !== rom ? `${stem} + a` : ''}</span></button>`);
+    b.addEventListener('click', () => speak({ id: it.id, text: it.phrase, lang: it.lang, parts: it.parts }));
+    grid.append(b);
+  });
   app.replaceChildren(section);
-
-  const next = () => {
-    const answer = pick(pool);
-    const opts = shuffle([answer, ...shuffle(pool.filter((x) => x !== answer)).slice(0, 2)]);
-    stage.innerHTML = `
-      <div class="pic">${answer.art}</div>
-      <div class="word">${answer.word}</div>
-      <button class="play" aria-label="Hear it">🔊</button>
-      <div class="opts">${opts.map((o) => `<button class="opt" data-l="${o.letter}">${o.letter}</button>`).join('')}</div>`;
-    const prompt = () => speak({ text: isEn ? `${answer.word}. Which letter does it start with?` : `${answer.word}. कौन सा अक्षर?`, lang: set.lang });
-    stage.querySelector('.play').onclick = prompt;
-    stage.querySelectorAll('.opt').forEach((b) =>
-      b.addEventListener('click', () => {
-        if (b.dataset.l === answer.letter) {
-          addStar(); renderStars();
-          stage.classList.add('win');
-          speak({ text: isEn ? 'Great job!' : 'शाबाश!', lang: set.lang });
-          setTimeout(() => { stage.classList.remove('win'); next(); }, 1300);
-        } else {
-          b.classList.add('wrong');
-          speak({ text: isEn ? 'Try again' : 'फिर से कोशिश करो', lang: set.lang });
-        }
-      }),
-    );
-    prompt();
-  };
-  next();
 }
 
 /* ---------- Router ---------- */
@@ -363,7 +349,6 @@ const M = mathsViews({ app, backBtn, $, setBack, renderStars });
 const LS = lessonViews({ app, backBtn, setBack, renderStars });
 const progress = progressView({ app, backBtn, $ });
 const MEDIA = mediaViews({ app, backBtn, $ });
-const GAMES = gameViews({ app, backBtn, $, renderStars });
 const ART = artViews({ app, backBtn, $, renderStars });
 
 const routes = {
@@ -383,11 +368,12 @@ const routes = {
   progress,
   songs: () => { location.replace('#/videos/rhymes'); }, // old bookmarks
   videos: MEDIA.videos,
-  play: (id) => GAMES.play(id),
+  sounds,
+  play: () => { location.replace('#/home'); }, // the games section was removed
   colour: (id) => ART.colour(id),
   draw: () => ART.draw(),
   lesson: LS.lesson,
-  game: (arg) => game(arg),
+  game: () => { location.replace('#/home'); },
 };
 
 function route() {
