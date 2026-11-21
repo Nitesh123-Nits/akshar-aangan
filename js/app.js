@@ -6,6 +6,7 @@ import { LEVELS, RHYMES } from './rhymes.js';
 import { mathsViews } from './maths-ui.js';
 import { lessonViews } from './lessons-ui.js';
 import { progressView } from './progress-ui.js';
+import { mediaViews } from './media-ui.js';
 import { rankFor } from './stats.js';
 
 let backTo = '#/home'; // where the 🏠/back button goes; views can override
@@ -44,6 +45,8 @@ const TILES = [
   { href: '#/progress', hue: 50, art: '🏅', title: 'My Progress', sub: 'Scores & badges' },
   { href: '#/learn/nursery', hue: 330, art: '📖', title: 'पाठ · Lessons', sub: 'Learn with Chiku' },
   { href: '#/rhymes/nursery', hue: 300, art: '🎵', title: 'कविताएँ · Rhymes', sub: 'Class-wise' },
+  { href: '#/songs/all', hue: 280, art: '🎧', title: 'गाने · Songs', sub: 'Listen & sing along' },
+  { href: '#/videos/all', hue: 5, art: '📺', title: 'वीडियो · Videos', sub: 'Watch & learn' },
 ];
 
 function home() {
@@ -357,6 +360,7 @@ const setBack = (t) => { backTo = t; };
 const M = mathsViews({ app, backBtn, $, setBack, renderStars });
 const LS = lessonViews({ app, backBtn, setBack, renderStars });
 const progress = progressView({ app, backBtn, $ });
+const MEDIA = mediaViews({ app, backBtn, $ });
 
 const routes = {
   '': home, home,
@@ -373,6 +377,8 @@ const routes = {
   exam: M.exam,
   learn: LS.learn,
   progress,
+  songs: MEDIA.songs,
+  videos: MEDIA.videos,
   lesson: LS.lesson,
   game: (arg) => game(arg),
 };

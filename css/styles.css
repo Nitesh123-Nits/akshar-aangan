@@ -282,3 +282,24 @@ table.scores td.none { opacity: .4; } table.scores td.top { background: #d9f9e2;
 #rescue[hidden] { display: none; }
 #rescue h2 { margin-top: 0; }
 #rescue button { background: var(--brand); color: #fff; font-weight: 800; border-radius: 14px; padding: .7rem 1.3rem; box-shadow: 0 4px 0 #5a3fd6; }
+
+/* Songs & videos */
+.player { position: relative; aspect-ratio: 16 / 9; width: 100%; max-width: 640px; margin: .6rem auto; border-radius: 22px; overflow: hidden; background: #2b2350; box-shadow: 0 6px 0 #1c1740; }
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player .ph { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #fff; gap: .2rem; }
+.player .ph span { font-size: 3.2rem; }
+.player .ph p { margin: 0; font-weight: 700; }
+.pctl { display: flex; align-items: center; justify-content: space-between; gap: .5rem; max-width: 640px; margin: 0 auto .6rem; }
+.pctl[hidden], .net[hidden] { display: none; }
+.pctl b { flex: 1; text-align: center; font-size: 1rem; }
+.pctl button { background: var(--brand); color: #fff; font-weight: 800; border-radius: 14px; padding: .55rem .9rem; box-shadow: 0 4px 0 #5a3fd6; }
+.net { text-align: center; font-weight: 700; }
+.mlist { display: grid; gap: .7rem; max-width: 640px; margin: 0 auto; }
+.mcard { display: flex; align-items: center; gap: .8rem; padding: .6rem .8rem; border-radius: 20px; background: #fff; border: 3px solid #e3d9ff; box-shadow: 0 4px 0 #d3c6f7; text-align: left; width: 100%; }
+.mcard.on { border-color: var(--brand); background: #f3eeff; }
+.mcard .th { position: relative; flex: 0 0 96px; height: 54px; border-radius: 12px; overflow: hidden; background: #efe8ff; display: grid; place-content: center; }
+.mcard .th .ic { font-size: 1.8rem; font-weight: 800; }
+.mcard .th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mcard .tx { flex: 1; display: grid; gap: .1rem; }
+.mcard .tx small { opacity: .7; }
+.mcard .go { font-size: 1.4rem; color: var(--brand); }
