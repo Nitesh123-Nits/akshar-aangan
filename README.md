@@ -1,5 +1,7 @@
 # Akshar Aangan · अक्षर आँगन
 
+🔗 **Live app:** [https://nitesh123-nits.github.io/akshar-aangan/](https://nitesh123-nits.github.io/akshar-aangan/) · installable as a PWA (open it on your phone → *Add to Home screen*)
+
 A free, ad-free learning site for children from Nursery to Class 3: English alphabet, Hindi swar and vyanjan, barakhadi, numbers 1–100 and tables 1–20 (English and Hindi), class-wise rhymes (Nursery–Class 3, 5 Hindi + 5 English each), Maths practice + exams (add, subtract, multiply, divide) for Nursery–Class 3, and 24 illustrated Lessons taught by Chiku the chick, with tap-to-hear sound on every card.
 
 Static site, no build step, installable offline as a PWA.
