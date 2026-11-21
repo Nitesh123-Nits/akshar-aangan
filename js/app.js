@@ -3,6 +3,7 @@ import { speak, speakAsync, stop } from './audio.js';
 import { addStar, getStars } from './progress.js';
 import { NUMBERS, tableRows } from './numbers.js';
 import { LEVELS, RHYMES } from './rhymes.js';
+import { mathsViews } from './maths-ui.js';
 
 let backTo = '#/home'; // where the 🏠/back button goes; views can override
 
@@ -35,6 +36,7 @@ const TILES = [
   { href: '#/game/vyanjan', hue: 320, art: '🧩', title: 'व्यंजन खेल', sub: 'सही अक्षर चुनो' },
   { href: '#/numbers', hue: 175, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
   { href: '#/tables', hue: 100, art: '✖️', title: 'पहाड़े · Tables', sub: '1 – 20' },
+  { href: '#/maths/nursery', hue: 15, art: '🧮', title: 'गणित · Maths', sub: 'Practice & Exam' },
   { href: '#/rhymes/nursery', hue: 300, art: '🎵', title: 'कविताएँ · Rhymes', sub: 'Class-wise' },
 ];
 
@@ -345,6 +347,8 @@ function game(kind) {
 }
 
 /* ---------- Router ---------- */
+const M = mathsViews({ app, backBtn, $, setBack: (t) => { backTo = t; }, renderStars });
+
 const routes = {
   '': home, home,
   english: () => letters('english'),
@@ -355,6 +359,9 @@ const routes = {
   tables,
   rhymes,
   rhyme,
+  maths: M.maths,
+  practice: M.practice,
+  exam: M.exam,
   game: (arg) => game(arg),
 };
 
@@ -363,8 +370,8 @@ function route() {
   stop();
   backTo = '#/home';
   if (dlg.open) dlg.close();
-  const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
-  (routes[name] || home)(arg);
+  const [name, arg, arg2] = location.hash.replace(/^#\/?/, '').split('/');
+  (routes[name] || home)(arg, arg2);
   window.scrollTo(0, 0);
 }
 

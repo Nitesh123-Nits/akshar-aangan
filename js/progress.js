@@ -19,3 +19,24 @@ export function addStar() {
   }
   return next;
 }
+
+/** Best exam score (out of 10) per level. Returns true if `score` is a new best. */
+export function getBest(level) {
+  try {
+    const v = localStorage.getItem(`aa.best.${level}`);
+    return v === null ? null : Number(v);
+  } catch {
+    return null;
+  }
+}
+
+export function setBest(level, score) {
+  const prev = getBest(level);
+  if (prev !== null && prev >= score) return false;
+  try {
+    localStorage.setItem(`aa.best.${level}`, String(score));
+  } catch {
+    /* ignore */
+  }
+  return true;
+}

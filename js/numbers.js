@@ -1,4 +1,4 @@
-// Numbers 1–100 and multiplication tables 1–20, in English and Hindi.
+// Numbers 1–100 and multiplication tables 1–20, in English and Hindi. Words work up to 999 (used by Maths).
 
 const HI = [
   'शून्य', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छह', 'सात', 'आठ', 'नौ', 'दस',
@@ -19,22 +19,25 @@ const EN_ONES = [
 ];
 const EN_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 
-/** English words for 0–200 (tables go up to 20 × 10 = 200). */
+/** English words for 0–999. */
 export function enWord(n) {
   if (n < 20) return EN_ONES[n];
   if (n < 100) return EN_TENS[Math.floor(n / 10)] + (n % 10 ? `-${EN_ONES[n % 10]}` : '');
-  if (n === 100) return 'one hundred';
-  if (n < 200) return `one hundred and ${enWord(n - 100)}`;
-  if (n === 200) return 'two hundred';
-  throw new RangeError(`enWord supports 0–200, got ${n}`);
+  if (n < 1000) {
+    const rest = n % 100;
+    return `${EN_ONES[Math.floor(n / 100)]} hundred${rest ? ` and ${enWord(rest)}` : ''}`;
+  }
+  throw new RangeError(`enWord supports 0–999, got ${n}`);
 }
 
-/** Hindi words for 0–200. */
+/** Hindi words for 0–999 (100 is "सौ"; 101+ is "<n> सौ ..."). */
 export function hiWord(n) {
   if (n <= 100) return HI[n];
-  if (n < 200) return `एक सौ ${HI[n - 100]}`;
-  if (n === 200) return 'दो सौ';
-  throw new RangeError(`hiWord supports 0–200, got ${n}`);
+  if (n < 1000) {
+    const rest = n % 100;
+    return `${HI[Math.floor(n / 100)]} सौ${rest ? ` ${HI[rest]}` : ''}`;
+  }
+  throw new RangeError(`hiWord supports 0–999, got ${n}`);
 }
 
 export const hiDigits = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d]);
