@@ -56,3 +56,5 @@ dialog#card .snd { font-size: 1.5rem; margin: .1rem 0 .3rem; } dialog#card .snd 
 .tools.tl button { flex: 0 0 auto; display: grid; justify-items: center; min-width: 58px; padding: .25rem .3rem; }
 .tools.tl button span { font-size: 1.3rem; line-height: 1.1; } .tools.tl button small { font-size: .66rem; }
 .stamppane { margin-bottom: .4rem; }
+
+.letter.rom .r1.bk { font-size: .8rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
