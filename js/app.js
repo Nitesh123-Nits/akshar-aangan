@@ -45,8 +45,7 @@ const TILES = [
   { href: '#/progress', hue: 50, art: '🏅', title: 'My Progress', sub: 'Scores & badges' },
   { href: '#/learn/nursery', hue: 330, art: '📖', title: 'पाठ · Lessons', sub: 'Learn with Chiku' },
   { href: '#/rhymes/nursery', hue: 300, art: '🎵', title: 'कविताएँ · Rhymes', sub: 'Class-wise' },
-  { href: '#/songs/all', hue: 280, art: '🎧', title: 'गाने · Songs', sub: 'Listen & sing along' },
-  { href: '#/videos/all', hue: 5, art: '📺', title: 'वीडियो · Videos', sub: 'Watch & learn' },
+  { href: '#/videos/all', hue: 5, art: '📺', title: 'वीडियो · Videos', sub: 'Rhymes, stories & lessons' },
 ];
 
 function home() {
@@ -377,7 +376,7 @@ const routes = {
   exam: M.exam,
   learn: LS.learn,
   progress,
-  songs: MEDIA.songs,
+  songs: () => { location.replace('#/videos/rhymes'); }, // old bookmarks
   videos: MEDIA.videos,
   lesson: LS.lesson,
   game: (arg) => game(arg),

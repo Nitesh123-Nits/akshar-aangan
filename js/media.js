@@ -1,48 +1,9 @@
 // Songs, rhymes and learning videos.
-//   kind 'audio' : a real recording played with the browser's audio player (free-licensed files on archive.org)
 //   kind 'video' : one YouTube video, played in the official embedded player
 //   kind 'list'  : a whole YouTube playlist or channel uploads list; "Next" moves through every video inside the site
 // Nothing is copied: YouTube items stay with their creators. To add one, copy a video id (11 characters) or a
 // playlist id (starts with PL or UU) into a list below, or use the "Add" button on the page (behind the parent check).
 // Items that cannot be embedded are skipped automatically by the player.
-
-const AI = 'https://archive.org/download';
-const songbook = (n, title) => ({
-  kind: 'audio', lang: 'en', icon: '🎶', title, by: "Baby's Songbook · LibriVox · public domain",
-  src: `${AI}/babys_songbook_1102_librivox/babyssongbook_${String(n).padStart(2, '0')}_crane_64kb.mp3`,
-});
-const peter = (n, title) => ({
-  kind: 'audio', lang: 'en', icon: '📖', title, by: 'Peter Patter Book of Nursery Rhymes · LibriVox · public domain',
-  src: `${AI}/peter_patter_2103_librivox/peterpatternurseryrhymes_${String(n).padStart(2, '0')}_jackson.mp3`,
-});
-
-export const SONGS = [
-  // Real audio recordings (sung)
-  songbook(1, 'Girls and Boys'), songbook(2, 'The Mulberry Bush'), songbook(3, 'Oranges and Lemons'),
-  songbook(4, "St. Paul's Steeple"), songbook(5, "My Lady's Garden"), songbook(6, 'Hickory Dickory Dock'),
-  songbook(7, 'Baa! Baa! Black Sheep'), songbook(8, 'Polly Put the Kettle On'), songbook(9, 'Hot Cross Buns'),
-  songbook(10, 'The Little Woman and the Pedlar'), songbook(11, 'The Little Disaster'), songbook(12, 'The Old Woman of Norwich'),
-  songbook(13, 'Lucy Locket'), songbook(14, 'The North Wind and the Robin'),
-  peter(1, 'Peter Patter rhymes: part 1 (recited)'), peter(2, 'Peter Patter rhymes: part 2 (recited)'),
-  peter(3, 'Peter Patter rhymes: part 3 (recited)'), peter(4, 'Peter Patter rhymes: part 4 (recited)'),
-  // Whole playlists: tap Next to go through all of them
-  { kind: 'list', list: 'PLNsDW-5ZRaxna14wmoZutx8uPd189LbBB', lang: 'en', icon: '🎬', title: 'English nursery rhymes: playlist', by: 'Jingle Toons' },
-  { kind: 'list', list: 'PLFOllrD7uK9FY81h9nlwD2B7m3B4r8ys2', lang: 'en', icon: '🎬', title: 'Popular children rhymes: playlist', by: 'Little BoBo · FlickBox' },
-  { kind: 'list', list: 'PLcCZaVP-xWrwsLjG6Xpc8o-dT7CtqCizB', lang: 'en', icon: '🚌', title: 'Wheels on the Bus: playlist', by: 'CoComelon' },
-  { kind: 'list', list: 'PLixG27jLUjdAcAytYTq6T0DD6vrpRCHq-', lang: 'hi', icon: '🎬', title: 'हिंदी कविताएँ: playlist', by: 'Jugnu Kids' },
-  { kind: 'list', list: 'PLiCliKl1vdbybRyrrmbO5PU8Zh3V_qiJQ', lang: 'hi', icon: '🎬', title: 'Best of Hindi rhymes: playlist', by: 'Kids Channel India' },
-  { kind: 'list', list: 'PLHRFifFQmAQ57OhL_UhLkGxJbejJ-ZkfF', lang: 'hi', icon: '🎬', title: 'Popular Hindi rhymes: playlist', by: 'Videogyan Hindi' },
-  { kind: 'list', list: 'PLV5iLLq16YdqZWoC3xOIsDPJHUJCKv5_N', lang: 'hi', icon: '🎬', title: 'Hindi nursery rhymes: playlist' },
-  // Single videos
-  { kind: 'video', yt: 'yCjJyiqpAuU', lang: 'en', icon: '⭐', title: 'Twinkle Twinkle Little Star', by: 'Super Simple Songs' },
-  { kind: 'video', yt: 'e_04ZrNroTo', lang: 'en', icon: '🚌', title: 'Wheels on the Bus', by: 'CoComelon' },
-  { kind: 'video', yt: 'XqZsoesa55w', lang: 'en', icon: '🦈', title: 'Baby Shark Dance', by: 'Pinkfong' },
-  { kind: 'video', yt: 'b051ktudQDQ', lang: 'en', icon: '🔤', title: 'ABC Song', by: 'Ms Rachel' },
-  { kind: 'video', yt: 'jwRvkrBaggw', lang: 'en', icon: '🐮', title: 'Old MacDonald + Johny Johny Yes Papa' },
-  { kind: 'video', yt: 'CUciBrtqFGM', lang: 'hi', icon: '🐟', title: 'मछली जल की रानी है', by: 'Jugnu Kids' },
-  { kind: 'video', yt: '3TmenGNARDA', lang: 'hi', icon: '🐴', title: 'लकड़ी की काठी', by: 'Jugnu Kids' },
-  { kind: 'video', yt: 'Rxq8aepJ1Vs', lang: 'hi', icon: '🌙', title: 'चंदा मामा दूर के', by: 'Zappy Toons' },
-];
 
 const V = (cat, yt, title, by) => ({ kind: 'video', yt, cat, title, ...(by ? { by } : {}) });
 const L = (cat, list, title, by) => ({ kind: 'list', list, cat, icon: '▶▶', title, ...(by ? { by } : {}) });
@@ -153,17 +114,15 @@ const RAW = [
   L('gk', 'PLQK2XiUY9C2g4s57gUb6MLpq9WRuwjk0Q', 'Calendar songs for each month: playlist', 'Jack Hartmann'),
   L('gk', 'PLDtwlRhm-SgzaH4xxoqYf_GGE1mh38tb-', 'Animals, vehicles, vegetables and fruits: playlist'),
   L('rhymes', 'PLNsDW-5ZRaxna14wmoZutx8uPd189LbBB', 'English nursery rhymes: playlist', 'Jingle Toons'),
+  L('rhymes', 'PLFOllrD7uK9FY81h9nlwD2B7m3B4r8ys2', 'Popular children rhymes: playlist', 'Little BoBo · FlickBox'),
+  L('rhymes', 'PLcCZaVP-xWrwsLjG6Xpc8o-dT7CtqCizB', 'Wheels on the Bus: playlist', 'CoComelon'),
+  L('hrhymes', 'PLiCliKl1vdbybRyrrmbO5PU8Zh3V_qiJQ', 'Best of Hindi rhymes: playlist', 'Kids Channel India'),
+  L('hrhymes', 'PLHRFifFQmAQ57OhL_UhLkGxJbejJ-ZkfF', 'Popular Hindi rhymes: playlist', 'Videogyan Hindi'),
+  L('hrhymes', 'PLV5iLLq16YdqZWoC3xOIsDPJHUJCKv5_N', 'Hindi nursery rhymes: playlist'),
   L('hrhymes', 'PLixG27jLUjdAcAytYTq6T0DD6vrpRCHq-', 'हिंदी कविताएँ: playlist', 'Jugnu Kids'),
 ];
 export const VIDEOS = RAW.map((x) => ({ icon: ICON[x.cat], ...x }));
 
-export const SONG_TABS = [
-  { id: 'all', en: 'All', hi: 'सभी' },
-  { id: 'audio', en: '🎧 Audio', hi: 'सुनो' },
-  { id: 'en', en: 'English', hi: 'अंग्रेज़ी' },
-  { id: 'hi', en: 'Hindi', hi: 'हिंदी' },
-  { id: 'mine', en: 'My list', hi: 'मेरी सूची' },
-];
 export const VIDEO_CATS = [
   { id: 'all', en: 'All', hi: 'सभी' },
   { id: 'maths', en: 'Maths', hi: 'गणित' },

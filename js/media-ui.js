@@ -1,8 +1,8 @@
 // Songs and Videos pages. One player sits at the top; tapping an item loads it there, so the child never
-// leaves the website. Audio plays in a normal audio element; YouTube items play in the official embedded
+// leaves the website. All items play in the official embedded YouTube player (IFrame API).
 // player (IFrame API). If a video cannot be embedded, it is skipped instead of showing a "watch on YouTube" page.
-import { SONGS, VIDEOS, SONG_TABS, VIDEO_CATS, parseSource } from './media.js';
-import { stop } from './audio.js';
+import { VIDEOS, VIDEO_CATS, parseSource } from './media.js';
+import { stop } from './audio.js'; // silences the app's own voice when a video starts
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const thumb = (id) => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
@@ -75,20 +75,19 @@ export function mediaViews({ app, backBtn, $ }) {
     let skips = 0;
     let token = 0; // invalidates late callbacks from a player the child has already moved away from
     let yt = null;
-    let audio = null;
     const gate = [3 + Math.floor(Math.random() * 7), 12 + Math.floor(Math.random() * 8)]; // parent check: small × two-digit
 
     const section = $(`<section class="media">
       <h2 class="title">${heading}</h2>
       <div class="chips">${tabs.map((f) =>
         `<a class="chip${f.id === current ? ' on' : ''}" href="#/${kind}/${f.id}">${f.en} · ${f.hi}</a>`).join('')}</div>
-      <div class="player" aria-live="polite"><div class="ph"><span>${kind === 'songs' ? '🎧' : '📺'}</span><p>Tap ${kind === 'songs' ? 'a song' : 'a video'} to play it here</p></div></div>
+      <div class="player" aria-live="polite"><div class="ph"><span>📺</span><p>Tap a video to play it here</p></div></div>
       <div class="pctl" hidden><button class="prev" aria-label="Previous">◀ Prev</button><b class="now"></b><button class="next" aria-label="Next">Next ▶</button></div>
       <p class="note" role="status" hidden></p>
       <div class="mlist">${shown.length ? shown.map((x, i) => `
         <div class="mcard" role="button" tabindex="0" data-i="${i}">
           <span class="th"><span class="ic">${x.icon || '🎬'}</span>${x.kind === 'video' ? `<img src="${thumb(x.yt)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
-          <span class="tx"><b>${esc(x.title)}</b><small>${x.kind === 'audio' ? '🎧 Audio' : x.kind === 'list' ? '▶▶ Playlist: Next plays them all' : '📺 Video'}${x.by ? ` · ${esc(x.by)}` : ''}</small></span>
+          <span class="tx"><b>${esc(x.title)}</b><small>${x.kind === 'list' ? '▶▶ Playlist: Next plays them all' : '📺 Video'}${x.by ? ` · ${esc(x.by)}` : ''}</small></span>
           ${x.custom ? `<button class="rm" data-c="${customOf(x)}" aria-label="Remove ${esc(x.title)}">🗑</button>` : '<span class="go" aria-hidden="true">▶</span>'}
         </div>`).join('') : '<p class="note">Nothing here yet.</p>'}</div>
       <details class="adder"><summary>➕ Add a song, video, playlist or channel (for parents)</summary>
@@ -112,7 +111,6 @@ export function mediaViews({ app, backBtn, $ }) {
     const say = (msg) => { $note.textContent = msg; $note.hidden = !msg; };
     const dropPlayers = () => {
       token++;
-      if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null; }
       if (yt) { try { yt.destroy(); } catch { /* already gone */ } yt = null; }
     };
     cleanup = () => { dropPlayers(); window.removeEventListener('hashchange', cleanupOnce); };
@@ -143,20 +141,6 @@ export function mediaViews({ app, backBtn, $ }) {
       $now.textContent = `${x.icon || '🎬'} ${x.title}`;
       if (skips === 0) say('');
       $player.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-
-      if (x.kind === 'audio') {
-        $player.replaceChildren($(`<div class="aud"><span class="big">${x.icon}</span><b>${esc(x.title)}</b><small>${esc(x.by || '')}</small></div>`));
-        audio = new Audio();
-        audio.controls = true;
-        audio.preload = 'auto';
-        audio.addEventListener('ended', () => { if (my === token) advance(1); });
-        audio.addEventListener('playing', () => { if (my === token) { skips = 0; say(''); } });
-        audio.addEventListener('error', () => { if (my === token) skip(step, '⚠️ This audio could not load.'); });
-        audio.src = x.src;
-        $player.querySelector('.aud').append(audio);
-        audio.play().catch(() => { /* the child can press play */ });
-        return;
-      }
 
       const holder = document.createElement('div');
       $player.replaceChildren(holder);
@@ -236,15 +220,10 @@ export function mediaViews({ app, backBtn, $ }) {
     });
   }
 
-  const songs = (tab = 'all') => page({
-    kind: 'songs', heading: 'गाने <span>Songs & Rhymes</span>', items: SONGS, tabs: SONG_TABS,
-    match: (x, t) => t === 'all' || (t === 'audio' ? x.kind === 'audio' : t === 'mine' ? x.custom : x.lang === t),
-    current: SONG_TABS.some((t) => t.id === tab) ? tab : 'all',
-  });
   const videos = (cat = 'all') => page({
     kind: 'videos', heading: 'वीडियो <span>Learning Videos</span>', items: VIDEOS, tabs: VIDEO_CATS,
     match: (x, t) => t === 'all' || (t === 'mine' ? x.custom : x.cat === t),
     current: VIDEO_CATS.some((c) => c.id === cat) ? cat : 'all',
   });
-  return { songs, videos };
+  return { videos };
 }
