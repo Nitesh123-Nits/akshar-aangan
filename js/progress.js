@@ -40,3 +40,23 @@ export function setBest(level, score) {
   }
   return true;
 }
+
+/** Lesson stars (0–3). setLesson keeps the best and returns how many NEW stars were earned. */
+export function getLesson(id) {
+  try {
+    return Number(localStorage.getItem(`aa.lesson.${id}`)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setLesson(id, stars) {
+  const prev = getLesson(id);
+  if (stars <= prev) return 0;
+  try {
+    localStorage.setItem(`aa.lesson.${id}`, String(stars));
+  } catch {
+    /* ignore */
+  }
+  return stars - prev;
+}

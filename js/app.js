@@ -4,6 +4,7 @@ import { addStar, getStars } from './progress.js';
 import { NUMBERS, tableRows } from './numbers.js';
 import { LEVELS, RHYMES } from './rhymes.js';
 import { mathsViews } from './maths-ui.js';
+import { lessonViews } from './lessons-ui.js';
 
 let backTo = '#/home'; // where the 🏠/back button goes; views can override
 
@@ -37,6 +38,7 @@ const TILES = [
   { href: '#/numbers', hue: 175, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
   { href: '#/tables', hue: 100, art: '✖️', title: 'पहाड़े · Tables', sub: '1 – 20' },
   { href: '#/maths/nursery', hue: 15, art: '🧮', title: 'गणित · Maths', sub: 'Practice & Exam' },
+  { href: '#/learn/nursery', hue: 330, art: '📖', title: 'पाठ · Lessons', sub: 'Learn with Chiku' },
   { href: '#/rhymes/nursery', hue: 300, art: '🎵', title: 'कविताएँ · Rhymes', sub: 'Class-wise' },
 ];
 
@@ -347,7 +349,9 @@ function game(kind) {
 }
 
 /* ---------- Router ---------- */
-const M = mathsViews({ app, backBtn, $, setBack: (t) => { backTo = t; }, renderStars });
+const setBack = (t) => { backTo = t; };
+const M = mathsViews({ app, backBtn, $, setBack, renderStars });
+const LS = lessonViews({ app, backBtn, setBack, renderStars });
 
 const routes = {
   '': home, home,
@@ -362,6 +366,8 @@ const routes = {
   maths: M.maths,
   practice: M.practice,
   exam: M.exam,
+  learn: LS.learn,
+  lesson: LS.lesson,
   game: (arg) => game(arg),
 };
 
