@@ -8,6 +8,9 @@ import { lessonViews } from './lessons-ui.js';
 import { progressView } from './progress-ui.js';
 import { mediaViews } from './media-ui.js';
 import { rankFor } from './stats.js';
+import { gameViews } from './games.js';
+import { artViews } from './art.js';
+import { initTheme } from './theme.js';
 
 let backTo = '#/home'; // where the 🏠/back button goes; views can override
 
@@ -36,9 +39,9 @@ const TILES = [
   { href: '#/swar', hue: 25, art: '🥭', title: 'स्वर', sub: 'अ आ इ ई' },
   { href: '#/vyanjan', hue: 150, art: '🕊️', title: 'व्यंजन', sub: 'क ख ग घ' },
   { href: '#/barakhadi', hue: 265, art: '🔤', title: 'बारहखड़ी', sub: 'का कि की कु' },
-  { href: '#/game/english', hue: 200, art: '🎯', title: 'ABC Game', sub: 'Find the letter' },
-  { href: '#/game/swar', hue: 45, art: '🎲', title: 'स्वर खेल', sub: 'सही अक्षर चुनो' },
-  { href: '#/game/vyanjan', hue: 320, art: '🧩', title: 'व्यंजन खेल', sub: 'सही अक्षर चुनो' },
+  { href: '#/play', hue: 200, art: '🎮', title: 'खेल · Games', sub: 'Fun little games' },
+  { href: '#/colour', hue: 25, art: '🎨', title: 'रंग भरो · Colour', sub: 'Tap to colour' },
+  { href: '#/draw', hue: 320, art: '✏️', title: 'चित्र · Draw', sub: 'Draw anything' },
   { href: '#/numbers', hue: 175, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
   { href: '#/tables', hue: 100, art: '✖️', title: 'पहाड़े · Tables', sub: '1 – 20' },
   { href: '#/maths/nursery', hue: 15, art: '🧮', title: 'गणित · Maths', sub: 'Practice & Exam' },
@@ -360,6 +363,8 @@ const M = mathsViews({ app, backBtn, $, setBack, renderStars });
 const LS = lessonViews({ app, backBtn, setBack, renderStars });
 const progress = progressView({ app, backBtn, $ });
 const MEDIA = mediaViews({ app, backBtn, $ });
+const GAMES = gameViews({ app, backBtn, $, renderStars });
+const ART = artViews({ app, backBtn, $, renderStars });
 
 const routes = {
   '': home, home,
@@ -378,6 +383,9 @@ const routes = {
   progress,
   songs: () => { location.replace('#/videos/rhymes'); }, // old bookmarks
   videos: MEDIA.videos,
+  play: (id) => GAMES.play(id),
+  colour: (id) => ART.colour(id),
+  draw: () => ART.draw(),
   lesson: LS.lesson,
   game: (arg) => game(arg),
 };
@@ -395,6 +403,7 @@ function route() {
 backBtn.addEventListener('click', () => { location.hash = backTo; });
 window.addEventListener('hashchange', route);
 renderStars();
+initTheme();
 route();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

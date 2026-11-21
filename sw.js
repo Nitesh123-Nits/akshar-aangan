@@ -1,12 +1,34 @@
 // Offline support.
 // Network-first: online visitors always get the latest files (never a stale mix of old and new modules),
 // and every file that loads is cached so the app still works offline.
-const CACHE = 'akshar-aangan-v12';
+const CACHE = 'akshar-aangan-v13';
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/styles.css',
-  'js/app.js', 'js/data.js', 'js/numbers.js', 'js/rhymes.js', 'js/maths.js', 'js/maths-ui.js',
-  'js/ui-kit.js', 'js/visuals.js', 'js/lessons.js', 'js/lesson-bank.js', 'js/lessons-ui.js', 'js/stats.js', 'js/progress-ui.js',
-  'js/audio.js', 'js/progress.js', 'assets/icon.svg',
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'css/styles.css',
+  'css/fun.css',
+  'js/app.js',
+  'js/data.js',
+  'js/numbers.js',
+  'js/rhymes.js',
+  'js/maths.js',
+  'js/maths-ui.js',
+  'js/ui-kit.js',
+  'js/visuals.js',
+  'js/lessons.js',
+  'js/lesson-bank.js',
+  'js/lessons-ui.js',
+  'js/stats.js',
+  'js/progress-ui.js',
+  'js/audio.js',
+  'js/games.js',
+  'js/art.js',
+  'js/theme.js',
+  'js/media.js',
+  'js/media-ui.js',
+  'js/progress.js',
+  'assets/icon.svg',
 ];
 
 self.addEventListener('install', (e) => {
