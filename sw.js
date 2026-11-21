@@ -1,7 +1,7 @@
 // Offline support.
 // Network-first: online visitors always get the latest files (never a stale mix of old and new modules),
 // and every file that loads is cached so the app still works offline.
-const CACHE = 'akshar-aangan-v14';
+const CACHE = 'akshar-aangan-v15';
 const SHELL = [
   './',
   'index.html',

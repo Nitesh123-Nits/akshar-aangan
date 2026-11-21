@@ -1,4 +1,4 @@
-import { SETS, MATRAS, CONSONANTS, ROMAN, stemOf, MATRA_ROMAN } from './data.js';
+import { SETS, MATRAS, CONSONANTS, ROMAN, EXTRA, stemOf, MATRA_ROMAN } from './data.js';
 import { speak, speakAsync, stop } from './audio.js';
 import { addStar, getStars } from './progress.js';
 import { NUMBERS, tableRows } from './numbers.js';
@@ -90,7 +90,7 @@ function openCard(items, start) {
       <button class="x" aria-label="Close">✕</button>
       <div class="big">${it.letter}</div>
       <div class="pic${it.artSmall ? ' sm' : ''}">${it.art}</div>
-      ${it.sound ? `<div class="snd">${it.letter} = <b>${it.sound}</b>${stemOf(it.sound) !== it.sound ? ` <small>(${stemOf(it.sound)} + a)</small>` : ''}</div>` : ''}
+      ${it.sound ? `<div class="snd">${it.letter} = <b>${seLine(it.sound)}</b></div>` : ''}
       <div class="word">${it.word ?? ''}</div>
       <div class="meta">${[it.rom, it.en].filter(Boolean).join(' · ')}</div>
       <div class="ctrl">
@@ -318,25 +318,32 @@ function barakhadi() {
   drawGrid();
 }
 
-/* ---------- Hindi letters in English ("क = ka") ---------- */
+/* ---------- Hindi letters in English ("क = k se ka") ---------- */
+const seLine = (rom) => (stemOf(rom) !== rom ? `${stemOf(rom)} se ${rom}` : rom); // 'kha' -> 'kh se kha', vowels stay as they are
 function sounds(kind = 'vyanjan') {
-  const set = SETS[kind === 'swar' ? 'swar' : 'vyanjan'];
+  const tab = ['swar', 'extra'].includes(kind) ? kind : 'vyanjan';
   backBtn.hidden = false;
+  const items = tab === 'extra'
+    ? EXTRA.map(([letter, sound], i) => ({ id: `ex-${i}`, letter, sound, phrase: letter, lang: 'hi-IN' }))
+    : SETS[tab].items;
+  const hints = {
+    vyanjan: 'Tap a letter to hear it. Read it like this: <b>k se ka</b>, <b>kh se kha</b>, <b>g se ga</b>, <b>gh se gha</b>. Capital letters (Ta, Da, Na) are the hard sounds, said with the tongue curled back.',
+    swar: 'Tap a letter to hear it. <b>a</b>, <b>aa</b>, <b>i</b>, <b>ee</b>, <b>u</b>, <b>oo</b> ... <b>am</b>, <b>ah</b>. The double letters (aa, ee, oo) are the long sounds.',
+    extra: 'Letters with a dot underneath (क़ ख़ ग़ ज़ फ़ ड़ ढ़) and joined letters like श्र, प्र, क्र. Read it the same way: <b>shr se shra</b>.',
+  };
+  const chip = (id, label) => `<a class="chip${tab === id ? ' on' : ''}" href="#/sounds/${id}">${label}</a>`;
   const section = $(`<section>
-    <h2 class="title">हिंदी → English <span>How to write Hindi letters in English</span></h2>
-    <div class="chips"><a class="chip${set === SETS.vyanjan ? ' on' : ''}" href="#/sounds/vyanjan">व्यंजन · Consonants</a>
-      <a class="chip${set === SETS.swar ? ' on' : ''}" href="#/sounds/swar">स्वर · Vowels</a></div>
-    <p class="hint">${set === SETS.vyanjan
-      ? 'Tap a letter to hear it. <b>k</b> + <b>a</b> = <b>ka</b>. Capital letters (Ta, Da, Na) are the hard sounds, said with the tongue curled back.'
-      : 'Tap a letter to hear it. <b>aa</b> is a long sound, like the a in "father"; <b>ee</b> and <b>oo</b> are long too.'}</p>
+    <h2 class="title">हिंदी → English <span>Hindi letters in English</span></h2>
+    <div class="chips">${chip('vyanjan', 'व्यंजन · Consonants')}${chip('swar', 'स्वर · Vowels')}${chip('extra', 'और · More')}</div>
+    <p class="hint">${hints[tab]}</p>
     <div class="grid sndgrid"></div>
   </section>`);
   const grid = section.querySelector('.sndgrid');
-  set.items.forEach((it, i) => {
-    const rom = it.sound; const stem = stemOf(rom);
-    const b = $(`<button class="letter rom" style="--h:${(i * 37) % 360}" aria-label="${it.letter} is ${rom}">
-      <span class="l">${it.letter}</span><span class="r1">${rom}</span>
-      <span class="r2">${stem !== rom ? `${stem} + a` : ''}</span></button>`);
+  items.forEach((it, i) => {
+    const line = seLine(it.sound);
+    const b = $(`<button class="letter rom" style="--h:${(i * 37) % 360}" aria-label="${it.letter}: ${line}">
+      <span class="l">${it.letter}</span><span class="r1">${line}</span>
+      <span class="r2">${it.word ? `${it.rom} · ${it.en}` : ''}</span></button>`);
     b.addEventListener('click', () => speak({ id: it.id, text: it.phrase, lang: it.lang, parts: it.parts }));
     grid.append(b);
   });

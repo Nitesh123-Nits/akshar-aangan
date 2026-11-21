@@ -79,6 +79,12 @@ export const ROMAN = {
   'प': 'pa', 'फ': 'pha', 'ब': 'ba', 'भ': 'bha', 'म': 'ma', 'य': 'ya', 'र': 'ra', 'ल': 'la', 'व': 'va',
   'श': 'sha', 'ष': 'Sha', 'स': 'sa', 'ह': 'ha', 'क्ष': 'ksha', 'त्र': 'tra', 'ज्ञ': 'gya',
 };
+// More sounds: letters with a dot underneath (nukta, used for Urdu/English sounds) and joined letters (conjuncts).
+export const EXTRA = [
+  ['क़', 'qa'], ['ख़', 'khha'], ['ग़', 'ghha'], ['ज़', 'za'], ['फ़', 'fa'], ['ड़', 'Ra'], ['ढ़', 'Rha'],
+  ['श्र', 'shra'], ['द्य', 'dya'], ['द्व', 'dva'], ['स्त', 'sta'], ['स्न', 'sna'], ['प्र', 'pra'], ['क्र', 'kra'], ['ग्र', 'gra'], ['ब्र', 'bra'],
+  ['क्क', 'kka'], ['त्त', 'tta'], ['न्न', 'nna'], ['म्म', 'mma'], ['ल्ल', 'lla'], ['स्स', 'ssa'],
+];
 /** 'ka' -> 'k' (the consonant on its own, without the built-in "a"). */
 export const stemOf = (rom) => (rom.length > 1 && rom.endsWith('a') && !/^[aeiou]/.test(rom) ? rom.slice(0, -1) : rom);
 export const MATRA_ROMAN = ['a', 'aa', 'i', 'ee', 'u', 'oo', 'e', 'ai', 'o', 'au', 'am', 'ah'];
