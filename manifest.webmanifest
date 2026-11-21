@@ -1,0 +1,13 @@
+{
+  "name": "Akshar Aangan · अक्षर आँगन",
+  "short_name": "Akshar Aangan",
+  "description": "A to Z, अ से ज्ञ — play, listen, learn.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8ec",
+  "theme_color": "#7c5cff",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

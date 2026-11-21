@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#7c5cff"/>
+  <circle cx="256" cy="256" r="190" fill="#fff8ec"/>
+  <text x="170" y="320" font-family="Segoe UI, Noto Sans Devanagari, sans-serif" font-size="210" font-weight="800" fill="#7c5cff" text-anchor="middle">अ</text>
+  <text x="338" y="320" font-family="Segoe UI, sans-serif" font-size="210" font-weight="800" fill="#ff7a59" text-anchor="middle">A</text>
+</svg>

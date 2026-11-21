@@ -1,0 +1,117 @@
+// Content for Akshar Aangan.
+// Row format: [letter, word, romanisation, english meaning, art, approxArt?]
+// `art` is an emoji placeholder; `approxArt` marks rows that need custom illustrations later.
+
+const EN = [
+  ['A', 'Apple', '', '', '🍎'], ['B', 'Ball', '', '', '⚽'], ['C', 'Cat', '', '', '🐱'],
+  ['D', 'Dog', '', '', '🐶'], ['E', 'Elephant', '', '', '🐘'], ['F', 'Fish', '', '', '🐟'],
+  ['G', 'Grapes', '', '', '🍇'], ['H', 'Hat', '', '', '🎩'], ['I', 'Ice cream', '', '', '🍦'],
+  ['J', 'Juice', '', '', '🧃'], ['K', 'Kite', '', '', '🪁'], ['L', 'Lion', '', '', '🦁'],
+  ['M', 'Mango', '', '', '🥭'], ['N', 'Nest', '', '', '🪺'], ['O', 'Orange', '', '', '🍊'],
+  ['P', 'Parrot', '', '', '🦜'], ['Q', 'Queen', '', '', '👸'], ['R', 'Rabbit', '', '', '🐰'],
+  ['S', 'Sun', '', '', '☀️'], ['T', 'Tiger', '', '', '🐯'], ['U', 'Umbrella', '', '', '☂️'],
+  ['V', 'Van', '', '', '🚐'], ['W', 'Watch', '', '', '⌚'], ['X', 'Xylophone', '', '', '🎶', true],
+  ['Y', 'Yo-yo', '', '', '🪀'], ['Z', 'Zebra', '', '', '🦓'],
+];
+
+const SWAR_ROWS = [
+  ['अ', 'अनार', 'anaar', 'Pomegranate', '🍎', true],
+  ['आ', 'आम', 'aam', 'Mango', '🥭'],
+  ['इ', 'इमली', 'imli', 'Tamarind', '🌰', true],
+  ['ई', 'ईख', 'eekh', 'Sugarcane', '🌾', true],
+  ['उ', 'उल्लू', 'ullu', 'Owl', '🦉'],
+  ['ऊ', 'ऊन', 'oon', 'Wool', '🧶'],
+  ['ऋ', 'ऋषि', 'rishi', 'Sage', '🧘', true],
+  ['ए', 'एक', 'ek', 'One', '1️⃣'],
+  ['ऐ', 'ऐनक', 'ainak', 'Spectacles', '👓'],
+  ['ओ', 'ओस', 'os', 'Dew', '💧'],
+  ['औ', 'औरत', 'aurat', 'Woman', '👩'],
+  ['अं', 'अंगूर', 'angoor', 'Grapes', '🍇'],
+  ['अः', null, '', '', '✨'],
+];
+
+const VYANJAN_ROWS = [
+  ['क', 'कबूतर', 'kabootar', 'Pigeon', '🕊️'],
+  ['ख', 'खरगोश', 'khargosh', 'Rabbit', '🐰'],
+  ['ग', 'गमला', 'gamla', 'Flower pot', '🪴'],
+  ['घ', 'घर', 'ghar', 'House', '🏠'],
+  ['ङ', null, '', '', '✨'],
+  ['च', 'चम्मच', 'chammach', 'Spoon', '🥄'],
+  ['छ', 'छाता', 'chhaata', 'Umbrella', '☂️'],
+  ['ज', 'जहाज', 'jahaaz', 'Ship', '🚢'],
+  ['झ', 'झंडा', 'jhanda', 'Flag', '🚩'],
+  ['ञ', null, '', '', '✨'],
+  ['ट', 'टमाटर', 'tamaatar', 'Tomato', '🍅'],
+  ['ठ', 'ठेला', 'thela', 'Cart', '🛒', true],
+  ['ड', 'डाकिया', 'daakiya', 'Postman', '📮', true],
+  ['ढ', 'ढोल', 'dhol', 'Drum', '🥁'],
+  ['ण', null, '', '', '✨'],
+  ['त', 'तरबूज', 'tarbooz', 'Watermelon', '🍉'],
+  ['थ', 'थैला', 'thaila', 'Bag', '👜'],
+  ['द', 'दरवाज़ा', 'darwaza', 'Door', '🚪'],
+  ['ध', 'धनुष', 'dhanush', 'Bow', '🏹'],
+  ['न', 'नल', 'nal', 'Tap', '🚰'],
+  ['प', 'पतंग', 'patang', 'Kite', '🪁'],
+  ['फ', 'फूल', 'phool', 'Flower', '🌸'],
+  ['ब', 'बतख', 'batakh', 'Duck', '🦆'],
+  ['भ', 'भालू', 'bhaaloo', 'Bear', '🐻'],
+  ['म', 'मछली', 'machhli', 'Fish', '🐟'],
+  ['य', 'यान', 'yaan', 'Rocket', '🚀', true],
+  ['र', 'रेल', 'rail', 'Train', '🚂'],
+  ['ल', 'लड़का', 'ladka', 'Boy', '👦'],
+  ['व', 'वायुयान', 'vaayuyaan', 'Aeroplane', '✈️'],
+  ['श', 'शेर', 'sher', 'Lion', '🦁'],
+  ['ष', 'षट्कोण', 'shatkon', 'Hexagon', '⬢', true],
+  ['स', 'सेब', 'seb', 'Apple', '🍎'],
+  ['ह', 'हाथी', 'haathi', 'Elephant', '🐘'],
+  ['क्ष', 'क्षमा', 'kshama', 'Sorry / forgive', '🙏', true],
+  ['त्र', 'त्रिशूल', 'trishool', 'Trident', '🔱'],
+  ['ज्ञ', 'ज्ञान', 'gyaan', 'Knowledge', '📚', true],
+];
+
+const pad = (n) => String(n + 1).padStart(2, '0');
+
+function build(rows, prefix, lang, label) {
+  return rows.map(([letter, word, rom, en, art, approx], i) => ({
+    id: `${prefix}-${pad(i)}`,
+    letter,
+    word,
+    rom,
+    en,
+    art,
+    approx: !!approx,
+    lang,
+    // Text used by browser speech until a recorded MP3 exists for this id.
+    phrase: word
+      ? lang === 'hi-IN'
+        ? `${letter}. ${letter} से ${word}.`
+        : `${letter}. ${letter} for ${word}.`
+      : letter,
+    label,
+  }));
+}
+
+export const SETS = {
+  english: {
+    title: 'English ABC', hi: 'A B C', lang: 'en-IN',
+    items: build(EN, 'en', 'en-IN', 'English'),
+  },
+  swar: {
+    title: 'Swar', hi: 'स्वर', lang: 'hi-IN',
+    items: build(SWAR_ROWS, 'sw', 'hi-IN', 'Swar'),
+  },
+  vyanjan: {
+    title: 'Vyanjan', hi: 'व्यंजन', lang: 'hi-IN',
+    items: build(VYANJAN_ROWS, 'vy', 'hi-IN', 'Vyanjan'),
+  },
+};
+
+// Matras for barakhadi. `sign` is appended to the consonant ('' = inherent अ).
+export const MATRAS = [
+  { sign: '', name: 'अ' }, { sign: 'ा', name: 'आ' }, { sign: 'ि', name: 'इ' },
+  { sign: 'ी', name: 'ई' }, { sign: 'ु', name: 'उ' }, { sign: 'ू', name: 'ऊ' },
+  { sign: 'े', name: 'ए' }, { sign: 'ै', name: 'ऐ' }, { sign: 'ो', name: 'ओ' },
+  { sign: 'ौ', name: 'औ' }, { sign: 'ं', name: 'अं' }, { sign: 'ः', name: 'अः' },
+];
+
+export const CONSONANTS = VYANJAN_ROWS.map((r) => r[0]);
