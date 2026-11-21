@@ -290,6 +290,7 @@ function barakhadi() {
   let current = CONSONANTS[0];
   const section = $(`<section>
     <h2 class="title">बारहखड़ी <span>Letter + matra</span></h2>
+    <p class="hint">Pick a letter, then tap each one to hear it. Example: <b>k se ka</b>, <b>k se kaa</b>, <b>k se ki</b>.</p>
     <div class="chips"></div>
     <div class="grid bk"></div>
   </section>`);
@@ -300,7 +301,7 @@ function barakhadi() {
     grid.replaceChildren(
       ...MATRAS.map((m, i) => {
         const text = current + m.sign;
-        const b = $(`<button class="letter rom" style="--h:${i * 30}"><span class="l">${text}</span><span class="r1">${stemOf(ROMAN[current] || '') + MATRA_ROMAN[i]}</span><span class="r2">${m.name}</span></button>`);
+        const b = $(`<button class="letter rom" style="--h:${i * 30}"><span class="l">${text}</span><span class="r1">${stemOf(ROMAN[current] || '')} se ${stemOf(ROMAN[current] || '') + MATRA_ROMAN[i]}</span><span class="r2">${m.name}</span></button>`);
         b.addEventListener('click', () => speak({ text, lang: 'hi-IN' }));
         return b;
       }),
