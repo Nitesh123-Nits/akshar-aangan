@@ -8,6 +8,7 @@
 // `say` is English, `hi` is Hindi; either may be '' for single-language lessons.
 // Keep `say`/`hi` free of emoji: they are read aloud.
 
+import { BANKS, shuffle } from './lesson-bank.js';
 import {
   dots, addPic, subPic, big, cmp, seq, chips, pairs, blocks, groups, array,
   plates, coins, frac, clock, shape, rectSides, triangle345,
@@ -308,3 +309,28 @@ export const SUBJECTS = [
   { id: 'english', en: 'English', hi: 'अंग्रेज़ी', icon: '🔤' },
   { id: 'hindi', en: 'Hindi', hi: 'हिंदी', icon: 'अ' },
 ];
+
+/** Scored questions in one play of a lesson (hand-written ones first, then fresh generated ones). */
+export const QUESTIONS_PER_LESSON = 28;
+
+/**
+ * The steps for one play of a lesson: the teaching/counting steps, the lesson's own questions,
+ * then randomly generated ones (no repeats) up to QUESTIONS_PER_LESSON.
+ */
+export function buildSteps(L, rng = Math.random) {
+  const isQ = (s) => s.t === 'choose' || s.t === 'type';
+  const lead = L.steps.filter((s) => !isQ(s));
+  const hand = L.steps.filter(isQ);
+  const gens = BANKS[L.id] || [];
+  const key = (s) => `${s.say}|${s.hi}|${s.vis}|${s.opts ? s.opts.join(',') : s.ans}`;
+  const seen = new Set(hand.map(key));
+  const extra = [];
+  let order = [];
+  for (let tries = 0; tries < 800 && gens.length && hand.length + extra.length < QUESTIONS_PER_LESSON; tries++) {
+    if (!order.length) order = shuffle(gens, rng); // cycle through every question type before repeating one
+    const s = order.pop()(rng);
+    const k = key(s);
+    if (!seen.has(k)) { seen.add(k); extra.push(s); }
+  }
+  return [...lead, ...hand, ...extra];
+}

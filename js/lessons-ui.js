@@ -1,6 +1,6 @@
 // Lessons: chapter list per class, and the step-by-step lesson player (Chiku the chick is the guide).
 import { LEVELS } from './rhymes.js';
-import { LESSONS, SUBJECTS } from './lessons.js';
+import { LESSONS, SUBJECTS, buildSteps } from './lessons.js';
 import { speak } from './audio.js';
 import { addStar, getLesson, setLesson } from './progress.js';
 import { enWord } from './numbers.js';
@@ -47,6 +47,8 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
     backBtn.hidden = false;
     setBack(`#/learn/${L.level}`);
 
+    const steps = buildSteps(L); // fresh set of questions every time the lesson is played
+    const earnsStars = getLesson(L.id) < 3; // replaying a 3-star lesson is practice only, so stars cannot be farmed
     let i = 0;
     let right = 0;
     let scored = 0;
@@ -70,7 +72,7 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
     const $next = section.querySelector('.next');
     let current;
 
-    const advance = () => { i++; i < L.steps.length ? show() : finish(); };
+    const advance = () => { i++; i < steps.length ? show() : finish(); };
     const say = (parts) => speak({ parts });
     const praise = () => {
       const [en, hi] = pickOne(PRAISE);
@@ -85,10 +87,10 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
     const settle = (firstTry) => { scored++; if (firstTry) right++; };
 
     function show() {
-      const s = L.steps[i];
+      const s = steps[i];
       current = s;
-      $count.textContent = `${i + 1} / ${L.steps.length}`;
-      $bar.style.width = `${(i / L.steps.length) * 100}%`;
+      $count.textContent = `${i + 1} / ${steps.length}`;
+      $bar.style.width = `${(i / steps.length) * 100}%`;
       $en.textContent = s.say || '';
       $hi.textContent = s.hi || '';
       $en.hidden = !s.say;
@@ -125,7 +127,7 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
             if (k === s.ans) {
               wrap.querySelectorAll('button').forEach((x) => { x.disabled = true; });
               b.classList.add('right');
-              settle(tries === 1); addStar(); renderStars(); confetti(); praise();
+              settle(tries === 1); if (earnsStars) addStar(); renderStars(); confetti(); praise();
               setTimeout(advance, 1500);
             } else {
               b.disabled = true; b.classList.add('wrong'); tryAgain();
@@ -141,7 +143,7 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
           if (locked) return;
           tries++;
           if (Number(v) === s.ans) {
-            locked = true; settle(tries === 1); addStar(); renderStars(); confetti(); praise();
+            locked = true; settle(tries === 1); if (earnsStars) addStar(); renderStars(); confetti(); praise();
             setTimeout(advance, 1500);
           } else if (tries < 2) {
             pad.shake(); pad.clear(); tryAgain();
