@@ -1,6 +1,7 @@
 import { SETS, MATRAS, CONSONANTS } from './data.js';
-import { speak, stop } from './audio.js';
+import { speak, speakAsync, stop } from './audio.js';
 import { addStar, getStars } from './progress.js';
+import { NUMBERS, tableRows } from './numbers.js';
 
 const app = document.getElementById('app');
 const backBtn = document.getElementById('back');
@@ -14,7 +15,7 @@ const $ = (html) => {
 };
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const say = (item) => speak({ id: item.id, text: item.phrase, lang: item.lang });
+const say = (item) => speak({ id: item.id, text: item.phrase, lang: item.lang, parts: item.parts });
 
 function renderStars() {
   starsEl.textContent = `⭐ ${getStars()}`;
@@ -29,7 +30,8 @@ const TILES = [
   { href: '#/game/english', hue: 200, art: '🎯', title: 'ABC Game', sub: 'Find the letter' },
   { href: '#/game/swar', hue: 45, art: '🎲', title: 'स्वर खेल', sub: 'सही अक्षर चुनो' },
   { href: '#/game/vyanjan', hue: 320, art: '🧩', title: 'व्यंजन खेल', sub: 'सही अक्षर चुनो' },
-  { soon: true, hue: 0, art: '🔢', title: 'Numbers', sub: 'Coming soon' },
+  { href: '#/numbers', hue: 175, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
+  { href: '#/tables', hue: 100, art: '✖️', title: 'पहाड़े · Tables', sub: '1 – 20' },
   { soon: true, hue: 0, art: '🎵', title: 'Rhymes', sub: 'Coming soon' },
 ];
 
@@ -72,7 +74,7 @@ function openCard(items, start) {
     dlg.innerHTML = `
       <button class="x" aria-label="Close">✕</button>
       <div class="big">${it.letter}</div>
-      <div class="pic">${it.art}</div>
+      <div class="pic${it.artSmall ? ' sm' : ''}">${it.art}</div>
       <div class="word">${it.word ?? ''}</div>
       <div class="meta">${[it.rom, it.en].filter(Boolean).join(' · ')}</div>
       <div class="ctrl">
@@ -93,6 +95,110 @@ function openCard(items, start) {
   dlg.showModal();
 }
 dlg.addEventListener('close', stop);
+
+/* ---------- Numbers 1–100 ---------- */
+const RANGES = [[1, 20], [21, 40], [41, 60], [61, 80], [81, 100]];
+
+function numbers() {
+  backBtn.hidden = false;
+  let range = 0;
+  const section = $(`<section>
+    <h2 class="title">गिनती <span>Numbers 1 – 100</span></h2>
+    <div class="chips"></div>
+    <div class="grid nums"></div>
+  </section>`);
+  const chips = section.querySelector('.chips');
+  const grid = section.querySelector('.nums');
+
+  const draw = () => {
+    const [from, to] = RANGES[range];
+    grid.replaceChildren(
+      ...NUMBERS.slice(from - 1, to).map((it, k) => {
+        const b = $(`<button class="letter num" style="--h:${((from + k) * 23) % 360}" aria-label="${it.en}">
+          <span class="l">${it.letter}</span><span class="a">${it.rom}</span></button>`);
+        b.addEventListener('click', () => openCard(NUMBERS, from - 1 + k));
+        return b;
+      }),
+    );
+    [...chips.children].forEach((c, i) => c.classList.toggle('on', i === range));
+  };
+
+  RANGES.forEach(([a, z], i) => {
+    const c = $(`<button class="chip">${a}–${z}</button>`);
+    c.addEventListener('click', () => { range = i; draw(); });
+    chips.append(c);
+  });
+  app.replaceChildren(section);
+  draw();
+}
+
+/* ---------- Tables (पहाड़े) 1–20 ---------- */
+let playToken = 0; // bumping this cancels a running "play all"
+
+function tables() {
+  backBtn.hidden = false;
+  let n = 2;
+  let mode = 'both'; // 'en' | 'hi' | 'both'
+  const section = $(`<section>
+    <h2 class="title">पहाड़े <span>Tables 1 – 20</span></h2>
+    <div class="chips"></div>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Read aloud in">
+        <button data-m="en">English</button><button data-m="hi">हिंदी</button><button data-m="both">Both</button>
+      </div>
+      <button class="playall">▶ Play all</button>
+    </div>
+    <div class="rows"></div>
+  </section>`);
+  const chips = section.querySelector('.chips');
+  const rowsEl = section.querySelector('.rows');
+  const seg = section.querySelector('.seg');
+
+  const partsFor = (r) =>
+    mode === 'en' ? [{ text: r.en, lang: 'en-IN' }]
+    : mode === 'hi' ? [{ text: r.hi, lang: 'hi-IN' }]
+    : [{ text: r.en, lang: 'en-IN' }, { text: r.hi, lang: 'hi-IN' }];
+
+  const draw = () => {
+    playToken++; stop();
+    rowsEl.replaceChildren(
+      ...tableRows(n).map((r) => {
+        const b = $(`<button class="row" style="--h:${r.m * 34}">
+          <span class="eq">${r.n} × ${r.m} = ${r.p}</span>
+          <span class="say">${r.en}</span><span class="say hi">${r.hi}</span></button>`);
+        b.addEventListener('click', () => speak({ parts: partsFor(r) }));
+        return b;
+      }),
+    );
+    [...chips.children].forEach((c, i) => c.classList.toggle('on', i + 1 === n));
+    [...seg.children].forEach((c) => c.classList.toggle('on', c.dataset.m === mode));
+  };
+
+  for (let t = 1; t <= 20; t++) {
+    const c = $(`<button class="chip">${t}</button>`);
+    c.addEventListener('click', () => { n = t; draw(); });
+    chips.append(c);
+  }
+  seg.addEventListener('click', (e) => {
+    const m = e.target.dataset?.m;
+    if (m) { mode = m; draw(); }
+  });
+  section.querySelector('.playall').addEventListener('click', async () => {
+    const token = ++playToken;
+    stop();
+    const rows = [...rowsEl.children];
+    for (let i = 0; i < rows.length; i++) {
+      if (token !== playToken) return;
+      rows.forEach((r, k) => r.classList.toggle('active', k === i));
+      rows[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      await speakAsync(partsFor(tableRows(n)[i]));
+    }
+    if (token === playToken) rows.forEach((r) => r.classList.remove('active'));
+  });
+
+  app.replaceChildren(section);
+  draw();
+}
 
 /* ---------- Barakhadi ---------- */
 function barakhadi() {
@@ -174,10 +280,13 @@ const routes = {
   swar: () => letters('swar'),
   vyanjan: () => letters('vyanjan'),
   barakhadi,
+  numbers,
+  tables,
   game: (arg) => game(arg),
 };
 
 function route() {
+  playToken++;
   stop();
   if (dlg.open) dlg.close();
   const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');

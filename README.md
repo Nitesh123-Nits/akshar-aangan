@@ -1,6 +1,6 @@
 # Akshar Aangan · अक्षर आँगन
 
-A free, ad-free learning site for children from Nursery to Class 3: English alphabet, Hindi swar and vyanjan, barakhadi, and tap-to-hear sound on every card.
+A free, ad-free learning site for children from Nursery to Class 3: English alphabet, Hindi swar and vyanjan, barakhadi, numbers 1–100 and tables 1–20 (English and Hindi), with tap-to-hear sound on every card.
 
 Static site, no build step, installable offline as a PWA.
 
@@ -23,11 +23,12 @@ URL will be `https://nitesh123-nits.github.io/akshar-aangan/`.
 index.html          shell
 css/styles.css
 js/data.js          all letter/word content (edit here to add or fix words)
+js/numbers.js       number words 0–200 (EN/HI) and table generator
 js/audio.js         recorded MP3 first, browser speech as fallback
 js/app.js           hash router + views (home, letters, barakhadi, game)
 js/progress.js      stars in localStorage
 sw.js               offline cache
-assets/audio/       drop <id>.mp3 here (ids: en-01, sw-01, vy-01 ...)
+assets/audio/       drop <id>.mp3 here (ids: en-01, sw-01, vy-01, nm-001 ...)
 ```
 
 ## Adding real audio
@@ -41,7 +42,7 @@ Pictures are emoji placeholders for now. Rows flagged `approx` in `js/data.js` (
 ## Roadmap
 
 1. Letters, barakhadi, find-the-letter game (done)
-2. Numbers 1–100 (English/Hindi), colours, shapes, animals, fruits
+2. Numbers 1–100 and tables 1–20 in English/Hindi (done); colours, shapes, animals, fruits (next)
 3. Rhymes player with synced lyrics (public-domain rhymes only)
 4. Tracing, more games, parent view
 5. Class 1–3 words and sentences, picture dictionary
