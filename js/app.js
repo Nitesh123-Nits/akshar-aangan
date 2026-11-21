@@ -319,7 +319,7 @@ function barakhadi() {
 }
 
 /* ---------- Hindi letters in English ("क = k se ka") ---------- */
-const seLine = (rom) => (stemOf(rom) !== rom ? `${stemOf(rom)} se ${rom}` : rom); // 'kha' -> 'kh se kha', vowels stay as they are
+const seLine = (rom) => stemOf(rom); // what is written under a letter: 'kha' -> 'kh'; vowels stay as they are (a, aa, i ...)
 function sounds(kind = 'vyanjan') {
   const tab = ['swar', 'extra'].includes(kind) ? kind : 'vyanjan';
   backBtn.hidden = false;
@@ -327,9 +327,9 @@ function sounds(kind = 'vyanjan') {
     ? EXTRA.map(([letter, sound], i) => ({ id: `ex-${i}`, letter, sound, phrase: letter, lang: 'hi-IN' }))
     : SETS[tab].items;
   const hints = {
-    vyanjan: 'Tap a letter to hear it. Read it like this: <b>k se ka</b>, <b>kh se kha</b>, <b>g se ga</b>, <b>gh se gha</b>. Capital letters (Ta, Da, Na) are the hard sounds, said with the tongue curled back.',
+    vyanjan: 'Tap a letter to hear it, for example “क से कबूतर”, “ख से खरगोश”. Capital letters (T, D, N) are the hard sounds, said with the tongue curled back.',
     swar: 'Tap a letter to hear it. <b>a</b>, <b>aa</b>, <b>i</b>, <b>ee</b>, <b>u</b>, <b>oo</b> ... <b>am</b>, <b>ah</b>. The double letters (aa, ee, oo) are the long sounds.',
-    extra: 'Letters with a dot underneath (क़ ख़ ग़ ज़ फ़ ड़ ढ़) and joined letters like श्र, प्र, क्र. Read it the same way: <b>shr se shra</b>.',
+    extra: 'Letters with a dot underneath (क़ ख़ ग़ ज़ फ़ ड़ ढ़) and joined letters like श्र, प्र, क्र. Tap to hear each one.',
   };
   const chip = (id, label) => `<a class="chip${tab === id ? ' on' : ''}" href="#/sounds/${id}">${label}</a>`;
   const section = $(`<section>
@@ -342,8 +342,7 @@ function sounds(kind = 'vyanjan') {
   items.forEach((it, i) => {
     const line = seLine(it.sound);
     const b = $(`<button class="letter rom" style="--h:${(i * 37) % 360}" aria-label="${it.letter}: ${line}">
-      <span class="l">${it.letter}</span><span class="r1">${line}</span>
-      <span class="r2">${it.word ? `${it.rom} · ${it.en}` : ''}</span></button>`);
+      <span class="l">${it.letter}</span><span class="r1">${line}</span></button>`);
     b.addEventListener('click', () => speak({ id: it.id, text: it.phrase, lang: it.lang, parts: it.parts }));
     grid.append(b);
   });
