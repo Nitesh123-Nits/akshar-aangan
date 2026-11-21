@@ -290,12 +290,12 @@ table.scores td.none { opacity: .4; } table.scores td.top { background: #d9f9e2;
 .player .ph span { font-size: 3.2rem; }
 .player .ph p { margin: 0; font-weight: 700; }
 .pctl { display: flex; align-items: center; justify-content: space-between; gap: .5rem; max-width: 640px; margin: 0 auto .6rem; }
-.pctl[hidden], .net[hidden] { display: none; }
+.pctl[hidden], .note[hidden] { display: none; }
 .pctl b { flex: 1; text-align: center; font-size: 1rem; }
 .pctl button { background: var(--brand); color: #fff; font-weight: 800; border-radius: 14px; padding: .55rem .9rem; box-shadow: 0 4px 0 #5a3fd6; }
-.net { text-align: center; font-weight: 700; }
+
 .mlist { display: grid; gap: .7rem; max-width: 640px; margin: 0 auto; }
-.mcard { display: flex; align-items: center; gap: .8rem; padding: .6rem .8rem; border-radius: 20px; background: #fff; border: 3px solid #e3d9ff; box-shadow: 0 4px 0 #d3c6f7; text-align: left; width: 100%; }
+.mcard { cursor: pointer; display: flex; align-items: center; gap: .8rem; padding: .6rem .8rem; border-radius: 20px; background: #fff; border: 3px solid #e3d9ff; box-shadow: 0 4px 0 #d3c6f7; text-align: left; width: 100%; }
 .mcard.on { border-color: var(--brand); background: #f3eeff; }
 .mcard .th { position: relative; flex: 0 0 96px; height: 54px; border-radius: 12px; overflow: hidden; background: #efe8ff; display: grid; place-content: center; }
 .mcard .th .ic { font-size: 1.8rem; font-weight: 800; }
@@ -303,3 +303,17 @@ table.scores td.none { opacity: .4; } table.scores td.top { background: #d9f9e2;
 .mcard .tx { flex: 1; display: grid; gap: .1rem; }
 .mcard .tx small { opacity: .7; }
 .mcard .go { font-size: 1.4rem; color: var(--brand); }
+
+.note { text-align: center; font-weight: 700; margin: .3rem auto; max-width: 640px; }
+.note.err { color: #c0392b; }
+.aud { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .3rem; color: #fff; padding: .6rem; text-align: center; background: linear-gradient(135deg, #7c5cff, #ff7a59); }
+.aud .big { font-size: 3rem; }
+.aud small { opacity: .85; }
+.aud audio { width: min(92%, 420px); margin-top: .4rem; }
+.mcard .rm { background: #fff0ee; border: 2px solid #ffc9c0; border-radius: 12px; padding: .3rem .5rem; font-size: 1.1rem; }
+.adder { max-width: 640px; margin: 1rem auto; padding: .6rem .9rem; border-radius: 16px; background: #fff; border: 2px dashed #d8ccf7; }
+.adder summary { cursor: pointer; font-weight: 700; }
+.addf { display: grid; gap: .6rem; margin-top: .6rem; }
+.addf label { display: grid; gap: .2rem; font-weight: 700; }
+.addf input { font: inherit; padding: .5rem .7rem; border: 2px solid #d8ccf7; border-radius: 12px; }
+.savebtn { background: var(--brand); color: #fff; font-weight: 800; border-radius: 14px; padding: .6rem 1.2rem; box-shadow: 0 4px 0 #5a3fd6; justify-self: start; }
