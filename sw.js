@@ -1,12 +1,21 @@
-// Offline support: cache the app shell, then cache other same-origin files (e.g. audio) as they are used.
-const CACHE = 'akshar-aangan-v6';
+// Offline support.
+// Network-first: online visitors always get the latest files (never a stale mix of old and new modules),
+// and every file that loads is cached so the app still works offline.
+const CACHE = 'akshar-aangan-v7';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/styles.css',
-  'js/app.js', 'js/data.js', 'js/numbers.js', 'js/rhymes.js', 'js/maths.js', 'js/maths-ui.js', 'js/ui-kit.js', 'js/visuals.js', 'js/lessons.js', 'js/lessons-ui.js', 'js/stats.js', 'js/progress-ui.js', 'js/audio.js', 'js/progress.js', 'assets/icon.svg',
+  'js/app.js', 'js/data.js', 'js/numbers.js', 'js/rhymes.js', 'js/maths.js', 'js/maths-ui.js',
+  'js/ui-kit.js', 'js/visuals.js', 'js/lessons.js', 'js/lessons-ui.js', 'js/stats.js', 'js/progress-ui.js',
+  'js/audio.js', 'js/progress.js', 'assets/icon.svg',
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache so the precache is never built from stale copies.
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -22,16 +31,14 @@ self.addEventListener('fetch', (e) => {
   // Range requests (audio seeking on Safari) and cross-origin requests go straight to the network.
   if (req.method !== 'GET' || req.headers.has('range') || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    caches.match(req).then(
-      (hit) =>
-        hit ||
-        fetch(req).then((res) => {
-          if (res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
-          }
-          return res;
-        }),
-    ),
+    fetch(req, { cache: 'no-cache' }) // revalidate with the server; a 304 is cheap
+      .then((res) => {
+        if (res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))),
   );
 });
