@@ -31,6 +31,35 @@ const loadCustom = (kind) => {
 };
 const saveCustom = (kind, list) => { try { localStorage.setItem(storeKey(kind), JSON.stringify(list)); } catch { /* private mode */ } };
 
+
+/* ---------- Availability: hide videos YouTube says cannot be embedded ---------- */
+// YouTube's public oEmbed endpoint answers 401/403 (embedding off) or 404 (removed/private) for unusable videos.
+// A network failure proves nothing, so those videos stay. Results are remembered on this device for a week.
+const TTL = 7 * 24 * 3600 * 1000;
+const probeKey = 'aa.media.probe';
+const loadProbe = () => { try { const v = JSON.parse(localStorage.getItem(probeKey) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
+const saveProbe = (m) => { try { localStorage.setItem(probeKey, JSON.stringify(m)); } catch { /* private mode */ } };
+const isBad = (m, id) => m[id] && m[id].bad && Date.now() - m[id].t < TTL;
+const markBad = (id) => { const m = loadProbe(); m[id] = { bad: 1, t: Date.now() }; saveProbe(m); };
+async function probe(ids, onProgress) {
+  const m = loadProbe();
+  const todo = ids.filter((id) => !m[id] || Date.now() - m[id].t >= TTL);
+  let found = 0, i = 0;
+  const worker = async () => {
+    while (i < todo.length) {
+      const id = todo[i++];
+      try {
+        const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`);
+        if (r.ok) m[id] = { t: Date.now() };
+        else if ([401, 403, 404].includes(r.status)) { m[id] = { bad: 1, t: Date.now() }; found++; }
+      } catch { /* offline or blocked: unknown, keep the video */ }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  saveProbe(m);
+  if (found && onProgress) onProgress(found);
+}
+
 export function mediaViews({ app, backBtn, $ }) {
   let cleanup = () => {};
 
@@ -38,7 +67,8 @@ export function mediaViews({ app, backBtn, $ }) {
     cleanup();
     backBtn.hidden = false;
     const custom = loadCustom(kind).map((c) => ({ ...c, custom: true }));
-    const all = [...items, ...custom];
+    const known = loadProbe();
+    const all = [...items.filter((x) => x.kind !== 'video' || !isBad(known, x.yt)), ...custom];
     const shown = all.filter((x) => match(x, current));
     const customOf = (x) => custom.indexOf(x);
     let playing = -1;
@@ -147,13 +177,16 @@ export function mediaViews({ app, backBtn, $ }) {
               if (e.data === 1) { skips = 0; say(''); }
               if (e.data === 0 && x.kind === 'video') advance(1); // a single video ended: go to the next item
             },
-            onError: () => {
+            onError: (e) => {
               if (my !== token) return;
               if (x.kind === 'list' && yt && yt.nextVideo) { // one video inside a playlist cannot be embedded
                 skips++;
                 if (skips >= MAX_SKIPS) { say('😕 Those videos could not play here. Try another playlist.'); return; }
                 yt.nextVideo();
-              } else skip(step, '⚠️ This one cannot play inside the website.');
+              } else {
+                if (x.kind === 'video' && !x.custom && [2, 100, 101, 150].includes(e && e.data)) markBad(x.yt);
+                skip(step, '⚠️ This one cannot play inside the website.');
+              }
             },
           },
         });
@@ -193,6 +226,14 @@ export function mediaViews({ app, backBtn, $ }) {
       else location.hash = `#/${kind}/mine`; // the router redraws the page
     });
     app.replaceChildren(section);
+
+    // Quietly check the videos on this page; if some cannot be embedded, redraw without them (never mid-play).
+    const ids = items.filter((x) => x.kind === 'video').map((x) => x.yt);
+    const here = location.hash;
+    probe(ids, () => {
+      if (location.hash !== here) return;
+      if (playing === -1) page({ kind, heading, items, tabs, match, current });
+    });
   }
 
   const songs = (tab = 'all') => page({
