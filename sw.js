@@ -1,8 +1,8 @@
 // Offline support: cache the app shell, then cache other same-origin files (e.g. audio) as they are used.
-const CACHE = 'akshar-aangan-v2';
+const CACHE = 'akshar-aangan-v3';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/styles.css',
-  'js/app.js', 'js/data.js', 'js/numbers.js', 'js/audio.js', 'js/progress.js', 'assets/icon.svg',
+  'js/app.js', 'js/data.js', 'js/numbers.js', 'js/rhymes.js', 'js/audio.js', 'js/progress.js', 'assets/icon.svg',
 ];
 
 self.addEventListener('install', (e) => {

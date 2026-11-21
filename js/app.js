@@ -2,6 +2,9 @@ import { SETS, MATRAS, CONSONANTS } from './data.js';
 import { speak, speakAsync, stop } from './audio.js';
 import { addStar, getStars } from './progress.js';
 import { NUMBERS, tableRows } from './numbers.js';
+import { LEVELS, RHYMES } from './rhymes.js';
+
+let backTo = '#/home'; // where the 🏠/back button goes; views can override
 
 const app = document.getElementById('app');
 const backBtn = document.getElementById('back');
@@ -32,7 +35,7 @@ const TILES = [
   { href: '#/game/vyanjan', hue: 320, art: '🧩', title: 'व्यंजन खेल', sub: 'सही अक्षर चुनो' },
   { href: '#/numbers', hue: 175, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
   { href: '#/tables', hue: 100, art: '✖️', title: 'पहाड़े · Tables', sub: '1 – 20' },
-  { soon: true, hue: 0, art: '🎵', title: 'Rhymes', sub: 'Coming soon' },
+  { href: '#/rhymes/nursery', hue: 300, art: '🎵', title: 'कविताएँ · Rhymes', sub: 'Class-wise' },
 ];
 
 function home() {
@@ -200,6 +203,74 @@ function tables() {
   draw();
 }
 
+/* ---------- Rhymes ---------- */
+function rhymes(levelId) {
+  backBtn.hidden = false;
+  const level = LEVELS.find((l) => l.id === levelId) || LEVELS[0];
+  const group = (lang, heading) => {
+    const list = RHYMES.filter((r) => r.level === level.id && r.lang === lang);
+    return `<h3 class="sub">${heading}</h3>
+      <div class="tiles rh">${list.map((r, i) => `
+        <a class="tile" href="#/rhyme/${r.id}" style="--h:${(i * 61 + (lang === 'hi' ? 20 : 200)) % 360}">
+          <span class="art">${r.art}</span><b>${r.title}</b><small>${r.lines.length} lines</small>
+        </a>`).join('')}</div>`;
+  };
+  app.replaceChildren(
+    $(`<section>
+      <h2 class="title">कविताएँ <span>Rhymes</span></h2>
+      <div class="chips">${LEVELS.map((l) =>
+        `<a class="chip${l.id === level.id ? ' on' : ''}" href="#/rhymes/${l.id}">${l.en} · ${l.hi}</a>`).join('')}</div>
+      ${group('hi', 'हिंदी कविताएँ')}
+      ${group('en', 'English Rhymes')}
+    </section>`),
+  );
+}
+
+function rhyme(id) {
+  const r = RHYMES.find((x) => x.id === id);
+  if (!r) return rhymes();
+  backBtn.hidden = false;
+  backTo = `#/rhymes/${r.level}`;
+  const siblings = RHYMES.filter((x) => x.level === r.level && x.lang === r.lang);
+  const at = siblings.indexOf(r);
+  const prev = siblings[(at - 1 + siblings.length) % siblings.length];
+  const next = siblings[(at + 1) % siblings.length];
+
+  const section = $(`<section class="rhyme">
+    <div class="pic">${r.art}</div>
+    <h2 class="title">${r.title}</h2>
+    <div class="ctl center">
+      <a class="nav" href="#/rhyme/${prev.id}" aria-label="Previous rhyme">◀</a>
+      <button class="playall">▶ Play</button>
+      <button class="stopbtn">■ Stop</button>
+      <a class="nav" href="#/rhyme/${next.id}" aria-label="Next rhyme">▶</a>
+    </div>
+    <div class="lines">${r.lines.map((l) => `<button class="line">${l}</button>`).join('')}</div>
+  </section>`);
+  const lines = [...section.querySelectorAll('.line')];
+  const clear = () => lines.forEach((l) => l.classList.remove('active'));
+
+  lines.forEach((el, i) =>
+    el.addEventListener('click', () => {
+      playToken++; clear();
+      speak({ parts: [{ text: r.lines[i], lang: r.speechLang }] });
+    }),
+  );
+  section.querySelector('.playall').addEventListener('click', async () => {
+    const token = ++playToken;
+    stop();
+    for (let i = 0; i < lines.length; i++) {
+      if (token !== playToken) return;
+      lines.forEach((l, k) => l.classList.toggle('active', k === i));
+      lines[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      await speakAsync([{ text: r.lines[i], lang: r.speechLang }]);
+    }
+    if (token === playToken) clear();
+  });
+  section.querySelector('.stopbtn').addEventListener('click', () => { playToken++; stop(); clear(); });
+  app.replaceChildren(section);
+}
+
 /* ---------- Barakhadi ---------- */
 function barakhadi() {
   backBtn.hidden = false;
@@ -282,19 +353,22 @@ const routes = {
   barakhadi,
   numbers,
   tables,
+  rhymes,
+  rhyme,
   game: (arg) => game(arg),
 };
 
 function route() {
   playToken++;
   stop();
+  backTo = '#/home';
   if (dlg.open) dlg.close();
   const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
   (routes[name] || home)(arg);
   window.scrollTo(0, 0);
 }
 
-backBtn.addEventListener('click', () => { location.hash = '#/home'; });
+backBtn.addEventListener('click', () => { location.hash = backTo; });
 window.addEventListener('hashchange', route);
 renderStars();
 route();
