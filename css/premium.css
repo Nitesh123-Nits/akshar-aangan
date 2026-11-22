@@ -389,3 +389,5 @@ dialog.namedlg::backdrop { background: rgba(12, 16, 48, .55); -webkit-backdrop-f
 }
 .cheer-gift.wave { animation: giftIn .7s .1s cubic-bezier(.2, 1.6, .4, 1) both, wave 1.2s .8s ease-in-out 3; transform-origin: 70% 80%; }
 @keyframes wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 75% { transform: rotate(-10deg); } }
+.cheer-gift.heart { animation: giftIn .7s .1s cubic-bezier(.2, 1.6, .4, 1) both, beat 1s .8s ease-in-out infinite; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }

@@ -218,6 +218,40 @@ export function greetOnOpen() {
   setTimeout(() => { if (voiced) close(); }, 9000);
 }
 
+/* ---------- loving words every few minutes of use ---------- */
+const LOVE_EVERY_MIN = 7; // minutes of on-screen use between messages
+// Hindi lines avoid gendered verb endings, so they fit every child.
+const LOVE = [
+  ['💖', (n) => `You are great, ${n}!`, (n) => `${n}, तुम कमाल हो!`],
+  ['🌟', (n) => `You are a superstar, ${n}!`, (n) => `${n}, तुम तो सुपरस्टार हो!`],
+  ['🥰', (n) => `You are so lovely, ${n}!`, (n) => `${n}, तुम्हें बहुत सारा प्यार!`],
+  ['🏆', (n) => `I am so proud of you, ${n}!`, (n) => `${n}, हमें तुम पर बहुत गर्व है!`],
+  ['🧠', (n) => `You are so smart, ${n}!`, (n) => `${n}, तुम बहुत होशियार हो!`],
+  ['🌈', (n) => `You make everyone happy, ${n}!`, (n) => `${n}, तुम्हें देखकर सब खुश हो जाते हैं!`],
+  ['🤗', (n) => `Big hug for you, ${n}! Keep learning!`, (n) => `${n}, तुम्हारे लिए एक बड़ी सी झप्पी! ऐसे ही सीखते रहो!`],
+];
+let lastLove = -1;
+
+/** One loving message, unless something else is on screen or talking (then it waits and tries again). */
+function love() {
+  const name = getName();
+  if (!name || open || document.querySelector('dialog[open]')) return false;
+  if (/^#\/videos/.test(location.hash)) return false; // never talk over a video
+  if ('speechSynthesis' in window && speechSynthesis.speaking) return false; // a letter or question is being read
+  let i; do { i = Math.floor(Math.random() * LOVE.length); } while (i === lastLove);
+  lastLove = i;
+  const [icon, en, hi] = LOVE[i];
+  const el = overlay({ icons: icon, rewardClass: 'heart', title: en(name), hindi: hi(name), name, pts: 0 });
+  run(el, [{ text: en(name), lang: 'en-IN' }, { text: hi(name), lang: 'hi-IN' }], 9000);
+  return true;
+}
+
+let used = 0;
+setInterval(() => {
+  if (document.hidden || !getName()) return;
+  if (++used >= LOVE_EVERY_MIN * 60) used = love() ? 0 : used - 20; // busy right now? try again in 20s
+}, 1000);
+
 /** First visit only: ask once. Skipping counts as asked; ✏️ on Home asks again any time. */
 export function askNameOnce(onDone) {
   if (!getName() && !wasAsked()) askName(onDone);
