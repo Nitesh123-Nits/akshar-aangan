@@ -1,6 +1,6 @@
 // Colouring pictures (tap a shape to fill it) and a free-drawing board. Nothing is uploaded; pictures can be saved as PNG.
 import { confetti, pickOne } from './ui-kit.js';
-import { addStar } from './progress.js';
+import { cheer } from './cheer.js';
 
 const PALETTE = ['#ef5350', '#ff7043', '#ff9800', '#fdd835', '#c0ca33', '#9ccc65', '#43a047', '#26a69a', '#26c6da', '#42a5f5', '#1e88e5', '#5c6bc0',
   '#ab47bc', '#ec407a', '#f48fb1', '#ffcc80', '#a1887f', '#8d6e63', '#6d4c41', '#bdbdbd', '#757575', '#212121', '#e1f5fe', '#ffffff'];
@@ -153,7 +153,7 @@ export function artViews({ app, backBtn, $, renderStars }) {
     app.replaceChildren(sec);
     sec.querySelector('.pk.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     const svg = sec.querySelector('svg'); const regions = [...svg.querySelectorAll('.r')];
-    const praise = () => { if (!rewarded && regions.every((r) => r.getAttribute('fill') !== '#ffffff')) { rewarded = true; addStar(); renderStars(); confetti(); } };
+    const praise = () => { if (!rewarded && regions.every((r) => r.getAttribute('fill') !== '#ffffff')) { rewarded = true; cheer(); } };
     svg.addEventListener('click', (e) => {
       const r = e.target.closest('.r'); if (!r) return;
       undo.push([r, r.getAttribute('fill')]); r.setAttribute('fill', cur); praise();

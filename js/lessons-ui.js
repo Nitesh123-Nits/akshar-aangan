@@ -5,6 +5,7 @@ import { speak } from './audio.js';
 import { addStar, getLesson, setLesson } from './progress.js';
 import { enWord } from './numbers.js';
 import { $, confetti, keypad, pickOne, PRAISE, toast } from './ui-kit.js';
+import { cheer, getName } from './cheer.js';
 import { recordActivity } from './stats.js';
 
 const starsText = (n) => '⭐'.repeat(n) + '☆'.repeat(3 - n);
@@ -74,10 +75,11 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
 
     const advance = () => { i++; i < steps.length ? show() : finish(); };
     const say = (parts) => speak({ parts });
-    const praise = () => {
+    /** Right answer: show praise, run the big cheer (name + reward + points), then go on. */
+    const praise = (then) => {
       const [en, hi] = pickOne(PRAISE);
       $msg.textContent = `⭐ ${en} ${hi}`; $msg.className = 'msg good';
-      say([{ text: en, lang: 'en-IN' }, { text: hi, lang: 'hi-IN' }]);
+      cheer({ award: earnsStars }).then(() => { if (section.isConnected && then) then(); });
     };
     const tryAgain = () => {
       $msg.textContent = 'Try again! फिर से कोशिश करो'; $msg.className = 'msg bad';
@@ -112,7 +114,7 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
             b.disabled = true; b.classList.add('on'); n++;
             $msg.textContent = String(n); $msg.className = 'msg big';
             say([{ text: enWord(n), lang: 'en-IN' }]);
-            if (n === s.n) { confetti(); $next.hidden = false; }
+            if (n === s.n) { $next.hidden = false; praise(); }
           });
           return b;
         }));
@@ -127,8 +129,7 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
             if (k === s.ans) {
               wrap.querySelectorAll('button').forEach((x) => { x.disabled = true; });
               b.classList.add('right');
-              settle(tries === 1); if (earnsStars) addStar(); renderStars(); confetti(); praise();
-              setTimeout(advance, 1500);
+              settle(tries === 1); praise(advance);
             } else {
               b.disabled = true; b.classList.add('wrong'); tryAgain();
             }
@@ -143,8 +144,7 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
           if (locked) return;
           tries++;
           if (Number(v) === s.ans) {
-            locked = true; settle(tries === 1); if (earnsStars) addStar(); renderStars(); confetti(); praise();
-            setTimeout(advance, 1500);
+            locked = true; settle(tries === 1); praise(advance);
           } else if (tries < 2) {
             pad.shake(); pad.clear(); tryAgain();
           } else {
@@ -168,7 +168,8 @@ export function lessonViews({ app, backBtn, setBack, renderStars }) {
       recordActivity().forEach((b, k) => setTimeout(() => toast(`🏅 New badge: ${b.icon} ${b.en}`), 800 + k * 1800));
       const idx = LESSONS.indexOf(L);
       const nextL = LESSONS[idx + 1]?.level === L.level ? LESSONS[idx + 1] : null;
-      const msg = stars === 3 ? ['Wow, perfect!', 'वाह, कमाल!'] : stars === 2 ? ['Well done!', 'बहुत अच्छे!'] : ['Good try! Do it again to get more stars.', 'अच्छा प्रयास! और तारे पाने के लिए फिर से करो।'];
+      const nm = getName(); const c = nm ? `, ${nm}` : ''; const h = nm ? ` ${nm}` : '';
+      const msg = stars === 3 ? [`Wow, perfect${c}!`, `वाह${h}, कमाल!`] : stars === 2 ? [`Well done${c}!`, `बहुत अच्छे${h}!`] : [`Good try${c}! Do it again to get more stars.`, `अच्छा प्रयास${h}! और तारे पाने के लिए फिर से करो।`];
       say([{ text: msg[0], lang: 'en-IN' }, { text: msg[1], lang: 'hi-IN' }]);
       app.replaceChildren($(`<section class="lesson result">
         <div class="trophy">🐥</div>

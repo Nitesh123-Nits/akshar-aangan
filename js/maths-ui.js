@@ -5,6 +5,7 @@ import { speak } from './audio.js';
 import { addStar, getBest, setBest } from './progress.js';
 import { recordAnswer, recordExam } from './stats.js';
 import { confetti, keypad, pickOne, PRAISE, toast } from './ui-kit.js';
+import { cheer, cheerTreasure } from './cheer.js';
 import { addPic, subPic } from './visuals.js';
 import { enWord } from './numbers.js';
 
@@ -144,19 +145,22 @@ export function mathsViews({ app, backBtn, $, setBack, renderStars }) {
       if (locked) return;
       if (Number(v) === q.answer) {
         locked = true; streak++; correct++;
-        const w = DIFFS[tier].weight;
-        addStar(w); renderStars(); stats(); confetti();
-        celebrate(recordAnswer(true, streak));
+        const w = DIFFS[tier].weight; // harder questions add extra points on top of the reward
+        stats();
         const [en, hi] = pickOne(PRAISE);
-        let delay = 1500;
-        setMsg(`⭐ +${w}  ${en} ${hi}`, 'good');
-        speak({ parts: [{ text: en, lang: 'en-IN' }, { text: hi, lang: 'hi-IN' }] });
+        setMsg(`⭐ ${en} ${hi}`, 'good');
         run++; misses = 0;
-        if (auto && run >= 3 && tier !== 'hard') {
-          tier = DIFF_ORDER[DIFF_ORDER.indexOf(tier) + 1]; run = 0; delay = 2600;
+        const badges = recordAnswer(true, streak); // recorded now, celebrated after the cheer
+        let levelUp = false;
+        if (auto && run >= 3 && tier !== 'hard') { tier = DIFF_ORDER[DIFF_ORDER.indexOf(tier) + 1]; run = 0; levelUp = true; }
+        cheer({ extra: w - 1 }).then(() => {
+          if (!section.isConnected) return;
+          celebrate(badges);
+          if (!levelUp) return next();
           setMsg(`🎉 Level up! ${DIFFS[tier].emoji} ${DIFFS[tier].label} · ${DIFFS[tier].hi}`, 'good');
-        }
-        setTimeout(next, delay);
+          speak({ parts: [{ text: 'Level up!', lang: 'en-IN' }, { text: 'अगला लेवल!', lang: 'hi-IN' }] });
+          setTimeout(() => { if (section.isConnected) next(); }, 1800);
+        });
       } else if (++tries < 2) {
         streak = 0; stats(); pad.shake(); pad.clear();
         setMsg('Try again! फिर से कोशिश करो', 'bad');
@@ -223,14 +227,18 @@ export function mathsViews({ app, backBtn, $, setBack, renderStars }) {
       const grade = GRADES.find((g) => score >= g.min);
       const prevBest = getBest(levelId, diff);
       const isBest = setBest(levelId, diff, score) && score > 0;
-      if (pts) addStar(pts);
-      renderStars();
-      if (score >= 5) confetti();
-      celebrate(recordExam({ level: levelId, diff, score, pts, secs }));
-      speak({ parts: [
-        { text: `You scored ${score} out of ${qs.length}. ${grade.en}`, lang: 'en-IN' },
-        { text: grade.hi, lang: 'hi-IN' },
-      ] });
+      // one reward per right answer, shown as a treasure; harder questions add their extra points
+      const treasure = cheerTreasure(score, { extra: pts - score });
+      const total = treasure.pts;
+      const badges = recordExam({ level: levelId, diff, score, pts: total, secs });
+      treasure.done.then(() => {
+        if (!app.querySelector('.maths.result')) return;
+        celebrate(badges);
+        speak({ parts: [
+          { text: `You scored ${score} out of ${qs.length}. ${grade.en}`, lang: 'en-IN' },
+          { text: grade.hi, lang: 'hi-IN' },
+        ] });
+      });
       const review = qs.map((q, k) => `<li class="${right[k] ? 'ok' : 'no'}"><span>${right[k] ? '✅' : '❌'}</span>
           <span class="eq">${q.text} = ${fmt(q.answer)}</span>
           ${right[k] ? `<small>${DIFFS[q.diff].emoji}</small>` : `<small>You wrote: ${answers[k] === null || answers[k] === undefined ? '—' : fmt(answers[k])}</small>`}</li>`).join('');
@@ -239,7 +247,7 @@ export function mathsViews({ app, backBtn, $, setBack, renderStars }) {
         <div class="trophy">${grade.icon}</div>
         <h2 class="score">${score} / ${qs.length}</h2>
         <p class="grade">${grade.en} · ${grade.hi}</p>
-        <p class="earned">⭐ +${pts} stars · ⏱ ${mmss(secs)}${isBest ? ' · 🎖️ New best!' : ''}</p>
+        <p class="earned">⭐ +${total} points · ⏱ ${mmss(secs)}${isBest ? ' · 🎖️ New best!' : ''}</p>
         <p class="earned">Best ${tierLabel(diff).label} score: ${bestNow} / ${qs.length}</p>
         <ul class="review">${review}</ul>
         <div class="ctl center"><button class="playall again">↻ Try again</button>

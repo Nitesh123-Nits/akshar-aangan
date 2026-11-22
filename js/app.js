@@ -10,6 +10,7 @@ import { mediaViews } from './media-ui.js';
 import { rankFor } from './stats.js';
 import { artViews } from './art.js';
 import { initTheme } from './theme.js';
+import { askName, askNameOnce, getName } from './cheer.js';
 
 let backTo = '#/home'; // where the 🏠/back button goes; views can override
 
@@ -31,6 +32,17 @@ function renderStars() {
   const n = getStars();
   starsEl.textContent = `${rankFor(n).rank.icon} ⭐ ${n}`;
 }
+/* New points: update the header count, bump it, and float "+N" up from it. */
+window.addEventListener('aa:points', (e) => {
+  renderStars();
+  starsEl.classList.remove('bump'); void starsEl.offsetWidth; starsEl.classList.add('bump');
+  const fly = document.createElement('span');
+  fly.className = 'plusfly'; fly.textContent = `+${e.detail.added}`;
+  const r = starsEl.getBoundingClientRect();
+  fly.style.left = `${r.left + r.width / 2}px`; fly.style.top = `${r.bottom}px`;
+  document.body.append(fly);
+  setTimeout(() => fly.remove(), 1300);
+});
 
 /* ---------- Home ---------- */
 const TILES = [
@@ -50,11 +62,19 @@ const TILES = [
   { href: '#/videos/all', hue: 245, art: '📺', title: 'वीडियो · Videos', sub: 'Rhymes, stories & lessons' },
 ];
 
+const escHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function heroName() {
+  const n = getName();
+  return n
+    ? `नमस्ते, ${escHtml(n)}! <button class="namebtn" aria-label="Change name">✏️</button><span>Let's learn and play</span>`
+    : `नमस्ते! <button class="namebtn add">✏️ Your name</button><span>Let's learn and play</span>`;
+}
+
 function home() {
   backBtn.hidden = true;
   app.replaceChildren(
     $(`<section>
-      <h1 class="hero">नमस्ते! <span>Let's learn and play</span></h1>
+      <h1 class="hero">${heroName()}</h1>
       <div class="tiles">${TILES.map((t) =>
         t.soon
           ? `<div class="tile soon" aria-disabled="true"><span class="art">${t.art}</span><b>${t.title}</b><small>${t.sub}</small></div>`
@@ -62,6 +82,7 @@ function home() {
       ).join('')}</div>
     </section>`),
   );
+  app.querySelector('.namebtn').addEventListener('click', () => askName(() => { if (/^#?\/?(home)?$/.test(location.hash)) home(); }));
 }
 
 /* ---------- Letter grid + card ---------- */
@@ -398,6 +419,7 @@ window.addEventListener('hashchange', route);
 renderStars();
 initTheme();
 route();
+askNameOnce(() => { if (/^#?\/?(home)?$/.test(location.hash)) home(); });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
