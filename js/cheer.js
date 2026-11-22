@@ -6,7 +6,7 @@
 // - cheerTreasure(): the same, once, for a whole exam (one reward per right answer).
 // localStorage can be unavailable, so every access is guarded.
 
-import { speakAsync, stop } from './audio.js';
+import { speak, speakAsync, stop } from './audio.js';
 import { addStar } from './progress.js';
 import { confetti, pickOne } from './ui-kit.js';
 
@@ -50,7 +50,7 @@ function addPoints(n) {
 /* ---------- the reward pop-up ---------- */
 let open = null; // the pop-up on screen, if any
 
-function overlay({ icons, rewardClass, title, hindi, name, pts }) {
+function overlay({ icons, rewardClass, title, hindi, name, pts, tap = 'Tap to continue · आगे बढ़ने के लिए छुओ' }) {
   open?.remove();
   const el = document.createElement('div');
   el.className = 'cheer';
@@ -61,7 +61,7 @@ function overlay({ icons, rewardClass, title, hindi, name, pts }) {
       <p class="cheer-title">${esc(title)}</p>
       <p class="cheer-hi">${esc(hindi)}</p>
       ${pts > 0 ? `<p class="cheer-pts">⭐ +${pts} points</p>` : ''}
-      <p class="cheer-tap">Tap to continue · आगे बढ़ने के लिए छुओ</p>
+      <p class="cheer-tap">${tap}</p>
     </div>`;
   document.body.append(el);
   open = el;
@@ -175,6 +175,47 @@ export function askName(onDone = () => {}) {
   });
   d.showModal();
   setTimeout(() => input.focus(), 50);
+}
+
+/* ---------- greeting every time the app opens ---------- */
+function greetingLines(name) {
+  const h = new Date().getHours();
+  const [en, hi] = h < 12 ? ['Good morning', 'सुप्रभात'] : h < 17 ? ['Good afternoon', 'नमस्ते'] : ['Good evening', 'शुभ संध्या'];
+  return {
+    title: `${en}, ${name}!`,
+    hindi: `${hi} ${name}! चलो सीखते और खेलते हैं!`,
+    parts: [
+      { text: `${en}, ${name}! Welcome back!`, lang: 'en-IN' },
+      { text: `${hi} ${name}! चलो सीखते और खेलते हैं!`, lang: 'hi-IN' },
+    ],
+  };
+}
+
+/**
+ * Says hello by name each time the app is opened or refreshed.
+ * Browsers often block speech until the first tap, so the greeting card stays up:
+ * if the voice already started it closes by itself; otherwise the tap that closes it plays the voice.
+ */
+export function greetOnOpen() {
+  const name = getName();
+  if (!name || document.querySelector('dialog.namedlg')) return;
+  const g = greetingLines(name);
+  const el = overlay({ icons: '👋', rewardClass: 'wave', title: g.title, hindi: g.hindi, name, pts: 0, tap: 'Tap to start · शुरू करने के लिए छुओ' });
+  let closed = false;
+  let voiced = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    el.classList.add('out');
+    setTimeout(() => { el.remove(); if (open === el) open = null; }, 250);
+  };
+  el.addEventListener('click', () => {
+    if (!voiced) speak({ parts: g.parts }); // a tap always unlocks the voice
+    close();
+  });
+  speakAsync(g.parts).then(() => { if (voiced) setTimeout(close, 400); });
+  setTimeout(() => { voiced = 'speechSynthesis' in window && speechSynthesis.speaking; }, 700);
+  setTimeout(() => { if (voiced) close(); }, 9000);
 }
 
 /** First visit only: ask once. Skipping counts as asked; ✏️ on Home asks again any time. */

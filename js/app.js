@@ -10,7 +10,7 @@ import { mediaViews } from './media-ui.js';
 import { rankFor } from './stats.js';
 import { artViews } from './art.js';
 import { initTheme } from './theme.js';
-import { askName, askNameOnce, getName } from './cheer.js';
+import { askName, askNameOnce, getName, greetOnOpen } from './cheer.js';
 
 let backTo = '#/home'; // where the 🏠/back button goes; views can override
 
@@ -420,6 +420,7 @@ renderStars();
 initTheme();
 route();
 askNameOnce(() => { if (/^#?\/?(home)?$/.test(location.hash)) home(); });
+greetOnOpen(); // every open/refresh, once a name is saved
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
