@@ -4,12 +4,13 @@ import { confetti } from './ui-kit.js';
 const KEY = 'aa.theme';
 const root = document.documentElement;
 export const PALETTES = [
-  { id: 'grape', en: 'Grape', hi: 'अंगूर', c: '#7c5cff' },
-  { id: 'ocean', en: 'Ocean', hi: 'सागर', c: '#1e88e5' },
-  { id: 'candy', en: 'Candy', hi: 'कैंडी', c: '#ec407a' },
-  { id: 'forest', en: 'Forest', hi: 'जंगल', c: '#2e9e5b' },
-  { id: 'sunny', en: 'Sunny', hi: 'धूप', c: '#f08a00' },
-  { id: 'berry', en: 'Berry', hi: 'बेरी', c: '#8e44ad' },
+  { id: 'marigold', en: 'Marigold', hi: 'गेंदा', c: '#FF9F1C' },
+  { id: 'ocean', en: 'Peacock', hi: 'मोर', c: '#0B93A4' },
+  { id: 'candy', en: 'Rose', hi: 'गुलाब', c: '#EE3F6E' },
+  { id: 'forest', en: 'Leaf', hi: 'पत्ता', c: '#1C9C5E' },
+  { id: 'grape', en: 'Iris', hi: 'नीलकमल', c: '#6D5DFC' },
+  { id: 'berry', en: 'Jamun', hi: 'जामुन', c: '#A23BCC' },
+  { id: 'sunny', en: 'Mango', hi: 'आम', c: '#F2650F' },
 ];
 
 const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
@@ -17,11 +18,11 @@ const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } cat
 
 function apply({ mode, pal }) {
   root.dataset.mode = mode;
-  if (pal && pal !== 'grape') root.dataset.pal = pal; else delete root.dataset.pal;
+  if (pal && pal !== 'marigold') root.dataset.pal = pal; else delete root.dataset.pal;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = getComputedStyle(root).getPropertyValue('--brand').trim() || '#7c5cff';
+  if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#F3F6FF';
 }
-const current = () => ({ mode: root.dataset.mode === 'dark' ? 'dark' : 'light', pal: root.dataset.pal || 'grape' });
+const current = () => ({ mode: root.dataset.mode === 'dark' ? 'dark' : 'light', pal: root.dataset.pal || 'marigold' });
 const save = (patch) => { const v = { ...current(), ...patch }; write(v); apply(v); return v; };
 
 export function initTheme() {

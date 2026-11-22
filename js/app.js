@@ -34,20 +34,20 @@ function renderStars() {
 
 /* ---------- Home ---------- */
 const TILES = [
-  { href: '#/english', hue: 350, art: '🍎', title: 'English ABC', sub: 'A for Apple' },
-  { href: '#/swar', hue: 25, art: '🥭', title: 'स्वर', sub: 'अ आ इ ई' },
-  { href: '#/vyanjan', hue: 150, art: '🕊️', title: 'व्यंजन', sub: 'क ख ग घ' },
-  { href: '#/barakhadi', hue: 265, art: '🔤', title: 'बारहखड़ी', sub: 'का कि की कु' },
-  { href: '#/sounds/vyanjan', hue: 280, art: '🔠', title: 'क = Ka · Sounds', sub: 'Hindi letters in English' },
-  { href: '#/colour', hue: 25, art: '🎨', title: 'रंग भरो · Colour', sub: 'Tap to colour' },
-  { href: '#/draw', hue: 320, art: '✏️', title: 'चित्र · Draw', sub: 'Draw anything' },
-  { href: '#/numbers', hue: 175, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
-  { href: '#/tables', hue: 100, art: '✖️', title: 'पहाड़े · Tables', sub: '1 – 20' },
-  { href: '#/maths/nursery', hue: 15, art: '🧮', title: 'गणित · Maths', sub: 'Practice & Exam' },
-  { href: '#/progress', hue: 50, art: '🏅', title: 'My Progress', sub: 'Scores & badges' },
-  { href: '#/learn/nursery', hue: 330, art: '📖', title: 'पाठ · Lessons', sub: 'Learn with Chiku' },
-  { href: '#/rhymes/nursery', hue: 300, art: '🎵', title: 'कविताएँ · Rhymes', sub: 'Class-wise' },
-  { href: '#/videos/all', hue: 5, art: '📺', title: 'वीडियो · Videos', sub: 'Rhymes, stories & lessons' },
+  { href: '#/english', hue: 22, art: '🍎', title: 'English ABC', sub: 'A for Apple' },
+  { href: '#/swar', hue: 55, art: '🥭', title: 'स्वर', sub: 'अ आ इ ई' },
+  { href: '#/vyanjan', hue: 160, art: '🕊️', title: 'व्यंजन', sub: 'क ख ग घ' },
+  { href: '#/barakhadi', hue: 300, art: '🔤', title: 'बारहखड़ी', sub: 'का कि की कु' },
+  { href: '#/sounds/vyanjan', hue: 272, art: '🔠', title: 'क = Ka · Sounds', sub: 'Hindi letters in English' },
+  { href: '#/colour', hue: 348, art: '🎨', title: 'रंग भरो · Colour', sub: 'Tap to colour' },
+  { href: '#/draw', hue: 322, art: '✏️', title: 'चित्र · Draw', sub: 'Draw anything' },
+  { href: '#/numbers', hue: 198, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
+  { href: '#/tables', hue: 148, art: '✖️', title: 'पहाड़े · Tables', sub: '1 – 20' },
+  { href: '#/maths/nursery', hue: 38, art: '🧮', title: 'गणित · Maths', sub: 'Practice & Exam' },
+  { href: '#/progress', hue: 68, art: '🏅', title: 'My Progress', sub: 'Scores & badges' },
+  { href: '#/learn/nursery', hue: 4, art: '📖', title: 'पाठ · Lessons', sub: 'Learn with Chiku' },
+  { href: '#/rhymes/nursery', hue: 312, art: '🎵', title: 'कविताएँ · Rhymes', sub: 'Class-wise' },
+  { href: '#/videos/all', hue: 245, art: '📺', title: 'वीडियो · Videos', sub: 'Rhymes, stories & lessons' },
 ];
 
 function home() {

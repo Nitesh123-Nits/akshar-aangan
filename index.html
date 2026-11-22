@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Akshar Aangan · अक्षर आँगन</title>
   <meta name="description" content="A to Z, अ से ज्ञ — play, listen, learn. Free learning for Nursery to Class 3.">
-  <meta name="theme-color" content="#7c5cff">
+  <meta name="theme-color" content="#F3F6FF">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/baloo-2-devanagari-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/baloo-2-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/fun.css">
+  <link rel="stylesheet" href="css/premium.css">
   <script>
     // Apply the saved look before the page paints, so there is no flash of the wrong theme.
     try {
@@ -24,7 +27,7 @@
   <div class="bgfun" aria-hidden="true"><i>⭐</i><i>🎈</i><i>🌈</i><i>🦋</i><i>☁️</i><i>🔤</i></div>
   <header class="bar">
     <button id="back" aria-label="Back to home" hidden>🏠</button>
-    <a class="brand" href="#/home">अक्षर आँगन <small>Akshar Aangan</small></a>
+    <a class="brand" href="#/home"><span class="mark" aria-hidden="true">अ</span>अक्षर आँगन <small>Akshar Aangan</small></a>
     <button id="themebtn" aria-label="Colours and theme" aria-haspopup="dialog">🎨</button>
     <a id="stars" href="#/progress" aria-label="My progress and stars">⭐ 0</a>
   </header>
