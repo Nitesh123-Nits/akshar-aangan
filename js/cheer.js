@@ -1,7 +1,7 @@
 // Cheering: the child's name, a reward on every right answer, points in the header.
 // - askName(): friendly "What's your name?" sheet (first visit, or ✏️ on Home).
-// - cheer(): on a right answer — praise in English + Hindi, says the name, spells it
-//   letter by letter, gives a reward (🍫 / silver 🪙 / gold 🪙 / 💎) and adds its points.
+// - cheer(): on a right answer — praise in English + Hindi, says the name,
+//   gives a reward (🍫 / silver 🪙 / gold 🪙 / 💎) and adds its points.
 //   Resolves when the voice has finished, so the next question doesn't talk over it.
 // - cheerTreasure(): the same, once, for a whole exam (one reward per right answer).
 // localStorage can be unavailable, so every access is guarded.
@@ -25,16 +25,6 @@ function setName(name) {
 const wasAsked = () => { try { return localStorage.getItem(ASKED_KEY) === '1'; } catch { return true; } };
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const isHindi = (s) => /[ऀ-ॿ]/.test(s);
-
-/** Letters of the name, one per chip: graphemes, so Hindi names keep their matras (रि, या). */
-function lettersOf(name) {
-  const clean = name.replace(/\s+/g, '');
-  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-    return [...new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(clean)].map((g) => g.segment);
-  }
-  return Array.from(clean);
-}
 
 /* ---------- rewards ---------- */
 export const REWARDS = [
@@ -62,7 +52,6 @@ let open = null; // the pop-up on screen, if any
 
 function overlay({ icons, rewardClass, title, hindi, name, pts }) {
   open?.remove();
-  const letters = name ? lettersOf(name) : [];
   const el = document.createElement('div');
   el.className = 'cheer';
   el.setAttribute('role', 'status');
@@ -71,22 +60,12 @@ function overlay({ icons, rewardClass, title, hindi, name, pts }) {
       <div class="cheer-gift ${rewardClass}">${icons}</div>
       <p class="cheer-title">${esc(title)}</p>
       <p class="cheer-hi">${esc(hindi)}</p>
-      ${letters.length ? `<div class="cheer-name" aria-label="${esc(name)}">${letters.map((l, i) => `<span style="--i:${i}">${esc(isHindi(l) ? l : l.toUpperCase())}</span>`).join('')}</div>` : ''}
       ${pts > 0 ? `<p class="cheer-pts">⭐ +${pts} points</p>` : ''}
       <p class="cheer-tap">Tap to continue · आगे बढ़ने के लिए छुओ</p>
     </div>`;
   document.body.append(el);
   open = el;
   return el;
-}
-
-/** Light up each name chip in turn while the voice spells it. */
-function lightLetters(el, count, startMs, stepMs) {
-  const chips = el.querySelectorAll('.cheer-name span');
-  return Array.from({ length: count }, (_, i) => setTimeout(() => {
-    chips.forEach((c) => c.classList.remove('now'));
-    chips[i]?.classList.add('now', 'done');
-  }, startMs + i * stepMs));
 }
 
 /** Plays `parts`, shows `el`, and resolves when the voice ends, the child taps, or after `maxMs`. */
@@ -107,18 +86,14 @@ function run(el, parts, maxMs, timers = []) {
   });
 }
 
-/** Voice lines: praise, the name, the name spelt out, the name again, then the reward. */
+/** Voice lines: praise with the name, the reward, then the same in Hindi. Short on purpose. */
 function voice(name, rewardEn, rewardHi) {
   const en = pickOne(PRAISE_EN);
   const hi = pickOne(PRAISE_HI);
-  if (!name) return [{ text: `${en}! ${rewardEn}!`, lang: 'en-IN' }, { text: `${hi}! ${rewardHi}!`, lang: 'hi-IN' }];
-  const hindiName = isHindi(name);
-  const spell = lettersOf(name).map((l) => (hindiName ? l : l.toUpperCase())).join(', ');
+  const n = name ? ` ${name}` : '';
   return [
-    { text: `${en}, ${name}!`, lang: 'en-IN' },
-    { text: `${spell}.`, lang: hindiName ? 'hi-IN' : 'en-IN' },
-    { text: `${name}! ${rewardEn}!`, lang: 'en-IN' },
-    { text: `${hi} ${name}! ${rewardHi}!`, lang: 'hi-IN' },
+    { text: `${en}${name ? `, ${name}` : ''}! ${rewardEn}!`, lang: 'en-IN' },
+    { text: `${hi}${n}! ${rewardHi}!`, lang: 'hi-IN' },
   ];
 }
 
@@ -140,8 +115,7 @@ export function cheer({ extra = 0, award = true } = {}) {
     hindi: `${pickOne(PRAISE_HI)}${name ? ` ${name}` : ''}! ${reward.hi}!`,
     name, pts,
   });
-  const timers = name ? lightLetters(el, lettersOf(name).length, 1300, 700) : [];
-  return run(el, voice(name, reward.en, reward.hi), name ? 12000 : 6000, timers);
+  return run(el, voice(name, reward.en, reward.hi), 7000);
 }
 
 /** One cheer for a whole exam: one reward per right answer, all their points added together.
@@ -162,9 +136,8 @@ export function cheerTreasure(rightCount, { extra = 0 } = {}) {
     hindi: `शाबाश${name ? ` ${name}` : ''}! ${rightCount} सही जवाब, ${rightCount} इनाम तुम्हारे लिए!`,
     name, pts,
   });
-  const timers = name ? lightLetters(el, lettersOf(name).length, 1300, 700) : [];
   const parts = voice(name, `You won ${listEn}`, `${rightCount} इनाम तुम्हारे लिए`);
-  return { pts, done: run(el, parts, name ? 14000 : 8000, timers) };
+  return { pts, done: run(el, parts, 9000) };
 }
 
 /* ---------- "What's your name?" ---------- */
@@ -190,11 +163,8 @@ export function askName(onDone = () => {}) {
     const typed = input.value.replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim(); // plain letters only: the name is shown in several places
     if (d.returnValue === 'go' && typed) {
       setName(typed);
-      const hindiName = isHindi(typed);
-      const spell = lettersOf(typed).map((l) => (hindiName ? l : l.toUpperCase())).join(', ');
       speakAsync([
         { text: `Hello ${typed}!`, lang: 'en-IN' },
-        { text: `${spell}.`, lang: hindiName ? 'hi-IN' : 'en-IN' },
         { text: `नमस्ते ${typed}! चलो सीखते और खेलते हैं!`, lang: 'hi-IN' },
       ]);
     } else if (!current) {
