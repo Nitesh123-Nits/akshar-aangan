@@ -1,0 +1,12 @@
+{
+  "name": "akshar-aangan",
+  "private": true,
+  "type": "module",
+  "description": "Static site; Node is only used by the content-refresh script (no dependencies).",
+  "scripts": {
+    "refresh": "node scripts/refresh-content.mjs",
+    "check": "node scripts/refresh-content.mjs --check",
+    "serve": "python3 -m http.server 8080"
+  },
+  "engines": { "node": ">=20" }
+}

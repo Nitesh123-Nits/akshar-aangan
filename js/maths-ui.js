@@ -77,6 +77,11 @@ export function mathsViews({ app, backBtn, $, setBack, renderStars }) {
       <h2 class="title">गणित <span>Maths</span></h2>
       <div class="chips">${LEVELS.map((l) =>
         `<a class="chip${l.id === lv ? ' on' : ''}" href="#/maths/${l.id}/${diff}">${l.en} · ${l.hi}</a>`).join('')}</div>
+      <a class="todaybanner slim" href="#/today/${lv}">
+        <span class="tb-sun" aria-hidden="true">☀️</span>
+        <span class="tb-text"><b>Today's Challenge · आज की चुनौती</b><small>Fresh story sums and puzzles every day</small></span>
+        <span class="go">Open ▶</span>
+      </a>
       <a class="examcard learncard" href="#/learn/${lv}">
         <span class="art">📖</span>
         <span><b>Learn with Chiku</b><small>Short lessons with pictures, then practise</small></span>

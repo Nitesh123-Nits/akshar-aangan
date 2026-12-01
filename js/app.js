@@ -7,7 +7,8 @@ import { mathsViews } from './maths-ui.js';
 import { lessonViews } from './lessons-ui.js';
 import { progressView } from './progress-ui.js';
 import { mediaViews } from './media-ui.js';
-import { rankFor } from './stats.js';
+import { rankFor, streakDays } from './stats.js';
+import { dailyViews, dailyScore, savedClass, todayStr } from './daily-ui.js';
 import { artViews } from './art.js';
 import { initTheme } from './theme.js';
 import { askName, askNameOnce, getName, greetOnOpen } from './cheer.js';
@@ -46,40 +47,70 @@ window.addEventListener('aa:points', (e) => {
 
 /* ---------- Home ---------- */
 const TILES = [
-  { href: '#/english', hue: 22, art: '🍎', title: 'English ABC', sub: 'A for Apple' },
-  { href: '#/swar', hue: 55, art: '🥭', title: 'स्वर', sub: 'अ आ इ ई' },
-  { href: '#/vyanjan', hue: 160, art: '🕊️', title: 'व्यंजन', sub: 'क ख ग घ' },
-  { href: '#/barakhadi', hue: 300, art: '🔤', title: 'बारहखड़ी', sub: 'का कि की कु' },
-  { href: '#/sounds/vyanjan', hue: 272, art: '🔠', title: 'क = Ka · Sounds', sub: 'Hindi letters in English' },
-  { href: '#/colour', hue: 348, art: '🎨', title: 'रंग भरो · Colour', sub: 'Tap to colour' },
-  { href: '#/draw', hue: 322, art: '✏️', title: 'चित्र · Draw', sub: 'Draw anything' },
-  { href: '#/numbers', hue: 198, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
-  { href: '#/tables', hue: 148, art: '✖️', title: 'पहाड़े · Tables', sub: '1 – 20' },
-  { href: '#/maths/nursery', hue: 38, art: '🧮', title: 'गणित · Maths', sub: 'Practice & Exam' },
-  { href: '#/progress', hue: 68, art: '🏅', title: 'My Progress', sub: 'Scores & badges' },
-  { href: '#/learn/nursery', hue: 4, art: '📖', title: 'पाठ · Lessons', sub: 'Learn with Chiku' },
-  { href: '#/rhymes/nursery', hue: 312, art: '🎵', title: 'कविताएँ · Rhymes', sub: 'Class-wise' },
-  { href: '#/videos/all', hue: 245, art: '📺', title: 'वीडियो · Videos', sub: 'Rhymes, stories & lessons' },
+  { g: 'letters', href: '#/english', hue: 22, art: '🍎', title: 'English ABC', sub: 'A for Apple' },
+  { g: 'letters', href: '#/swar', hue: 55, art: '🥭', title: 'स्वर', sub: 'अ आ इ ई' },
+  { g: 'letters', href: '#/vyanjan', hue: 160, art: '🕊️', title: 'व्यंजन', sub: 'क ख ग घ' },
+  { g: 'letters', href: '#/barakhadi', hue: 300, art: '🔤', title: 'बारहखड़ी', sub: 'का कि की कु' },
+  { g: 'letters', href: '#/sounds/vyanjan', hue: 272, art: '🔠', title: 'क = Ka · Sounds', sub: 'Hindi letters in English' },
+  { g: 'letters', href: '#/learn/nursery', hue: 4, art: '📖', title: 'पाठ · Lessons', sub: 'Learn with Chiku' },
+  { g: 'numbers', href: '#/numbers', hue: 198, art: '🔢', title: 'गिनती · Numbers', sub: '1 – 100' },
+  { g: 'numbers', href: '#/tables', hue: 148, art: '✖️', title: 'पहाड़े · Tables', sub: '1 – 20' },
+  { g: 'numbers', href: '#/maths/nursery', hue: 38, art: '🧮', title: 'गणित · Maths', sub: 'Practice & Exam' },
+  { g: 'numbers', href: '#/progress', hue: 68, art: '🏅', title: 'My Progress', sub: 'Scores & badges' },
+  { g: 'create', href: '#/colour', hue: 348, art: '🎨', title: 'रंग भरो · Colour', sub: 'Tap to colour' },
+  { g: 'create', href: '#/draw', hue: 322, art: '✏️', title: 'चित्र · Draw', sub: 'Draw anything' },
+  { g: 'watch', href: '#/rhymes/nursery', hue: 312, art: '🎵', title: 'कविताएँ · Rhymes', sub: 'Class-wise' },
+  { g: 'watch', href: '#/videos/all', hue: 245, art: '📺', title: 'वीडियो · Videos', sub: 'Rhymes, stories & lessons' },
+];
+const GROUPS = [
+  { id: 'letters', icon: '🔤', en: 'Letters & Lessons', hi: 'अक्षर और पाठ' },
+  { id: 'numbers', icon: '🧮', en: 'Numbers & Maths', hi: 'गिनती और गणित' },
+  { id: 'create', icon: '🖍️', en: 'Create', hi: 'बनाओ' },
+  { id: 'watch', icon: '🎬', en: 'Listen & Watch', hi: 'सुनो और देखो' },
 ];
 
 const escHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function timeGreeting() {
+  const h = new Date().getHours();
+  return h < 12 ? ['Good morning', 'सुप्रभात'] : h < 17 ? ['Good afternoon', 'नमस्कार'] : ['Good evening', 'शुभ संध्या'];
+}
 function heroName() {
   const n = getName();
   return n
-    ? `नमस्ते, ${escHtml(n)}! <button class="namebtn" aria-label="Change name">✏️</button><span>Let's learn and play</span>`
-    : `नमस्ते! <button class="namebtn add">✏️ Your name</button><span>Let's learn and play</span>`;
+    ? `नमस्ते, ${escHtml(n)}! <button class="namebtn" aria-label="Change name">✏️</button>`
+    : `नमस्ते! <button class="namebtn add">✏️ Your name</button>`;
 }
 
 function home() {
   backBtn.hidden = true;
+  const stars = getStars();
+  const { rank } = rankFor(stars);
+  const streak = streakDays();
+  const [gEn, gHi] = timeGreeting();
+  const lv = savedClass();
+  const done = dailyScore(todayStr(), lv);
+  const tile = (t, k) => `<a class="tile" href="${t.href}" style="--h:${t.hue};--i:${k}"><span class="art">${t.art}</span><b>${t.title}</b><small>${t.sub}</small></a>`;
   app.replaceChildren(
-    $(`<section>
-      <h1 class="hero">${heroName()}</h1>
-      <div class="tiles">${TILES.map((t) =>
-        t.soon
-          ? `<div class="tile soon" aria-disabled="true"><span class="art">${t.art}</span><b>${t.title}</b><small>${t.sub}</small></div>`
-          : `<a class="tile" href="${t.href}" style="--h:${t.hue}"><span class="art">${t.art}</span><b>${t.title}</b><small>${t.sub}</small></a>`,
-      ).join('')}</div>
+    $(`<section class="home">
+      <div class="herocard">
+        <div class="hc-text">
+          <small>${gEn} · ${gHi}</small>
+          <h1 class="hero">${heroName()}</h1>
+          <p>Let's learn and play · चलो सीखें और खेलें</p>
+          <div class="hc-stats">
+            <span>${rank.icon} ${rank.en}</span><span>⭐ ${stars}</span><span>🔥 ${streak} day${streak === 1 ? '' : 's'}</span>
+          </div>
+        </div>
+        <span class="hc-mascot" aria-hidden="true">🐥</span>
+      </div>
+      <a class="todaybanner${done !== null ? ' done' : ''}" href="#/today/${lv}">
+        <span class="tb-sun" aria-hidden="true">☀️</span>
+        <span class="tb-text"><b>आज की चुनौती · Today's Challenge</b>
+          <small>${done !== null ? `Done today: ${done}/10 · Weekly Test is waiting!` : '10 new questions + number of the day'}</small></span>
+        <span class="go">${done !== null ? '✅' : 'Play ▶'}</span>
+      </a>
+      ${GROUPS.map((g) => `<h3 class="group"><span>${g.icon}</span>${g.en} <small>${g.hi}</small></h3>
+        <div class="tiles">${TILES.filter((t) => t.g === g.id).map(tile).join('')}</div>`).join('')}
     </section>`),
   );
   app.querySelector('.namebtn').addEventListener('click', () => askName(() => { if (/^#?\/?(home)?$/.test(location.hash)) home(); }));
@@ -378,6 +409,7 @@ const LS = lessonViews({ app, backBtn, setBack, renderStars });
 const progress = progressView({ app, backBtn, $ });
 const MEDIA = mediaViews({ app, backBtn, $ });
 const ART = artViews({ app, backBtn, $, renderStars });
+const DAILY = dailyViews({ app, backBtn, $, setBack });
 
 const routes = {
   '': home, home,
@@ -392,6 +424,9 @@ const routes = {
   maths: M.maths,
   practice: M.practice,
   exam: M.exam,
+  today: DAILY.today,
+  challenge: DAILY.challenge,
+  weekly: DAILY.weekly,
   learn: LS.learn,
   progress,
   songs: () => { location.replace('#/videos/rhymes'); }, // old bookmarks

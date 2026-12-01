@@ -8,9 +8,10 @@ import { BADGES, getStats, rankFor, streakDays, lessonsDoneCount } from './stats
 const TIERS = [
   ['easy', DIFFS.easy.emoji], ['medium', DIFFS.medium.emoji], ['hard', DIFFS.hard.emoji], ['mix', '🧗'],
 ];
+const EXTRA_ICONS = { weekly: '🏁 Weekly' };
 const mmss = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
 const levelName = (id) => LEVELS.find((l) => l.id === id)?.en ?? id;
-const tierIcon = (id) => TIERS.find(([t]) => t === id)?.[1] ?? '';
+const tierIcon = (id) => TIERS.find(([t]) => t === id)?.[1] ?? EXTRA_ICONS[id] ?? '';
 
 export function progressView({ app, backBtn, $ }) {
   return function progress() {
@@ -33,8 +34,8 @@ export function progressView({ app, backBtn, $ }) {
     }).join('')}</tr>`).join('');
 
     const recent = s.exams.length
-      ? s.exams.slice(0, 8).map((e) => `<li><span>${e.score >= 9 ? '🏆' : e.score >= 7 ? '🥇' : e.score >= 5 ? '🥈' : '🌱'}</span>
-          <b>${levelName(e.level)} ${tierIcon(e.diff)}</b><span class="sc">${e.score} / 10</span><small>${e.d} · ⏱ ${mmss(e.secs)}</small></li>`).join('')
+      ? s.exams.slice(0, 8).map((e) => { const t = e.total || 10; const f = e.score / t; return `<li><span>${f >= 0.9 ? '🏆' : f >= 0.7 ? '🥇' : f >= 0.5 ? '🥈' : '🌱'}</span>
+          <b>${levelName(e.level)} ${tierIcon(e.diff)}</b><span class="sc">${e.score} / ${t}</span><small>${e.d} · ⏱ ${mmss(e.secs)}</small></li>`; }).join('')
       : '<li class="none">No exams yet. Try one from the Maths page!</li>';
 
     app.replaceChildren($(`<section class="progress">

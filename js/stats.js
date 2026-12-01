@@ -4,7 +4,7 @@ import { LESSONS } from './lessons.js';
 import { getLesson } from './progress.js';
 
 const KEY = 'aa.stats';
-const blank = () => ({ correct: 0, attempted: 0, bestStreak: 0, days: [], exams: [], badges: {} });
+const blank = () => ({ correct: 0, attempted: 0, bestStreak: 0, days: [], exams: [], badges: {}, dailyDone: [] });
 
 function load() {
   try {
@@ -69,11 +69,13 @@ export const BADGES = [
   { id: 'streak10', icon: '⚡', en: '10 Right in a Row', hi: 'लगातार 10 सही', test: (s) => s.bestStreak >= 10 },
   { id: 'c50', icon: '🎯', en: '50 Right Answers', hi: '50 सही जवाब', test: (s) => s.correct >= 50 },
   { id: 'c200', icon: '🚀', en: '200 Right Answers', hi: '200 सही जवाब', test: (s) => s.correct >= 200 },
-  { id: 'perfect', icon: '🏆', en: 'Perfect Exam', hi: 'पूरे नंबर', test: (s) => s.exams.some((e) => e.score === 10) },
+  { id: 'perfect', icon: '🏆', en: 'Perfect Exam', hi: 'पूरे नंबर', test: (s) => s.exams.some((e) => e.score === (e.total || 10)) },
   { id: 'hard7', icon: '🔴', en: 'Hard Hero', hi: 'कठिन में शाबाश', test: (s) => s.exams.some((e) => e.diff === 'hard' && e.score >= 7) },
   { id: 'mix8', icon: '🧗', en: 'Mixed Master', hi: 'मिक्स मास्टर', test: (s) => s.exams.some((e) => e.diff === 'mix' && e.score >= 8) },
   { id: 'day3', icon: '📅', en: '3 Days in a Row', hi: 'लगातार 3 दिन', test: (s) => streakDays(s) >= 3 },
   { id: 'day7', icon: '🗓️', en: '7 Days in a Row', hi: 'लगातार 7 दिन', test: (s) => streakDays(s) >= 7 },
+  { id: 'daily1', icon: '☀️', en: 'First Daily Challenge', hi: 'पहली दैनिक चुनौती', test: (s) => s.dailyDone.length >= 1 },
+  { id: 'daily7', icon: '🌞', en: '7 Daily Challenges', hi: '7 दैनिक चुनौतियाँ', test: (s) => s.dailyDone.length >= 7 },
   { id: 'lessons5', icon: '📖', en: '5 Lessons Done', hi: '5 पाठ पूरे', test: () => lessonsDone() >= 5 },
   { id: 'classdone', icon: '🥇', en: 'Class Complete', hi: 'कक्षा पूरी', test: () => classComplete() },
 ];
@@ -106,12 +108,22 @@ export function recordActivity() {
   return fresh;
 }
 
-/** entry: { level, diff, score, pts, secs } */
+/** entry: { level, diff, score, pts, secs, total? } — total defaults to 10 questions. */
 export function recordExam(entry) {
   const s = load();
   s.exams = [{ ...entry, d: dayKey() }, ...s.exams].slice(0, 30);
-  s.attempted += 10;
+  s.attempted += entry.total || 10;
   s.correct += entry.score;
+  touchDay(s);
+  const fresh = awardNew(s);
+  save(s);
+  return fresh;
+}
+
+/** A finished Daily Challenge (`key` = "<date>:<level>", counted once). */
+export function recordDaily(key) {
+  const s = load();
+  if (!s.dailyDone.includes(key)) s.dailyDone = [...s.dailyDone, key].slice(-400);
   touchDay(s);
   const fresh = awardNew(s);
   save(s);
